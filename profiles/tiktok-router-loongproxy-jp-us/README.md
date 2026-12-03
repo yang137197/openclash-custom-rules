@@ -16,6 +16,15 @@ v1.0.8 固定完整云覆写：
 
 https://raw.githubusercontent.com/yang137197/openclash-custom-rules/tiktok-router-loongproxy-jp-us-v1.0.8/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.8/openclash-overwrite.conf
 
+## 待实机验证候选
+
+v1.0.9 **candidate**：按2026-12-03用户选择，两个iKuuu组改为原生顺序fallback；自动测速但不按延迟竞争，前序恢复仍回切。良心云、固定美国出口、GLOBAL与直连不变；不统计历史稳定性，不保证最低延迟。正式滚动仍为v1.0.8。
+
+- [候选需求与限制](versions/v1.0.9/REQUIREMENTS.md)
+- [手动应用与完整回退](versions/v1.0.9/SETUP.md)
+- [待补实机环境](versions/v1.0.9/ENVIRONMENT.json)
+- [候选完整云模块](versions/v1.0.9/openclash-overwrite.conf)
+
 ## 日常滚动订阅
 
 https://raw.githubusercontent.com/yang137197/openclash-custom-rules/main/profiles/tiktok-router-loongproxy-jp-us/overwrite/openclash-overwrite.conf

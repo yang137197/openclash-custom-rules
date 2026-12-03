@@ -19,7 +19,7 @@ from pathlib import Path
 
 import yaml
 
-from build_dual_subscription import ROOT, DIRECTORY, PROFILE, VERSION, FIRST, EXIT, MEDIA, DEFAULT, SERVICES
+from build_dual_subscription import ROOT, PROFILE, VERSION, FIRST, EXIT, MEDIA, DEFAULT, SERVICES
 from strict_yaml import load_yaml
 
 URLLIB = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -50,6 +50,9 @@ def exact(stream, size):
 class TCPServer(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
+    # A provider launches many probes at once; Python's default backlog of five
+    # is smaller than this fixture and can turn local saturation into a failure.
+    request_queue_size = 128
 
 
 TRAIL = []
@@ -125,6 +128,10 @@ class Origin(http.server.BaseHTTPRequestHandler):
         pass
 
 
+class HTTPServer(http.server.ThreadingHTTPServer):
+    request_queue_size = 128
+
+
 class DNS(socketserver.BaseRequestHandler):
     def handle(self):
         packet, sock = self.request
@@ -166,7 +173,10 @@ def main():
     parser.add_argument("--ruby", required=True)
     parser.add_argument("--official-yaml", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--version", default=VERSION, help="Catalog version to validate; defaults to the released baseline")
     args = parser.parse_args()
+    version = args.version
+    version_directory = ROOT / "profiles" / PROFILE / "versions" / f"v{version}"
     assert hashlib.sha256(args.official_yaml.read_bytes()).hexdigest() == "1249abf411e1df9e8fe542fb3584f34a27e6e3a587942e5d9f759a32b1bd8261"
     cases = []
     def check(name, condition):
@@ -178,7 +188,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="dual-jp-native-") as directory:
         home = Path(directory)
         try:
-            origin = start(http.server.ThreadingHTTPServer(("127.0.0.1", 0), Origin))
+            origin = start(HTTPServer(("127.0.0.1", 0), Origin))
             servers.append(origin)
             origin_port = origin.server_port
             def proxy(label, delay=0.01, kind="http"):
@@ -194,10 +204,13 @@ def main():
                 server.allowed_ports.add(isp.server_address[1])
             catalog = json.loads((ROOT / "profiles/catalog.json").read_text(encoding="utf-8"))
             current_profile = catalog["profiles"][PROFILE]
-            cloud_path = (ROOT / current_profile["latestModulePath"] if current_profile["currentVersion"] == VERSION
-                          else DIRECTORY / "openclash-overwrite.conf")
+            if version not in current_profile["versions"]:
+                raise ValueError("requested version is not recorded in the catalog")
+            cloud_path = (ROOT / current_profile["latestModulePath"] if current_profile["currentVersion"] == version
+                          else version_directory / "openclash-overwrite.conf")
             cloud = load_yaml(cloud_path.read_text(encoding="utf-8"), module=True)
-            local = load_yaml((DIRECTORY / "local-tiktok-proxy.conf").read_text(encoding="utf-8"), module=True)
+            local = load_yaml((version_directory / "local-tiktok-proxy.conf").read_text(encoding="utf-8"), module=True)
+            ordered_ikuuu = cloud["proxy-groups!"][0]["type"] == "fallback"
             base = dict(**{"mixed-port": free_port(), "allow-lan": False, "mode": "rule",
                            "external-controller": "127.0.0.1:" + str(free_port()),
                            "proxy-groups": [{"name": "美国", "type": "select", "proxies": ["DIRECT"]}],
@@ -214,8 +227,8 @@ def main():
                                     [local_path, cloud_path], home / "merged.yaml")
             check("official-merge-replaces-groups-keeps-plugin-base", merged["sentinel"] == base["sentinel"] and
                   [g["name"] for g in merged["proxy-groups"]] == [FIRST, EXIT, MEDIA, DEFAULT])
-            check("official-merge-retains-entire-current-direct-source", merged["rule-providers"]["Manual-Direct"]["payload"] ==
-                  load_yaml((ROOT / "rules/manual-direct.yaml").read_text(encoding="utf-8"))["payload"])
+            check("official-merge-retains-entire-selected-direct-payload", merged["rule-providers"]["Manual-Direct"]["payload"] ==
+                  cloud["rule-providers"]["Manual-Direct"]["payload"])
             check("official-merge-consumes-nested-dns-operators-with-absent-base", "nameserver-policy" in merged["dns"] and
                   not any(key.endswith(("!", "+", "-", "*")) for key in merged["dns"]))
             def node(name, server):
@@ -292,14 +305,14 @@ def main():
             check("subscription-shuffle-and-added-numbers-preserve-priority", group(MEDIA)["all"] == expected)
             check("supplier-isolation-and-new-ikuuu-Z12-in-both-groups", group(FIRST)["all"] == group(DEFAULT)["all"] and len(group(FIRST)["all"]) == 12 and all("日本Z" in n for n in group(FIRST)["all"]))
             check("isp-group-only-fixed-local-exit", group(EXIT)["all"] == ["TikTok-ISP-Local"])
-            def refresh():
+            def refresh(provider="dual-liangxinyun"):
                 def history():
-                    entry = api("/providers/proxies/dual-liangxinyun")["proxies"][0]
+                    entry = api("/providers/proxies/" + provider)["proxies"][0]
                     return entry.get("extra", {}).get(test_url, {}).get("history", entry.get("history"))
                 previous = history()
                 # Native health checks share a one-second singleDo cache.
                 time.sleep(1.1)
-                api("/providers/proxies/dual-liangxinyun/healthcheck")
+                api("/providers/proxies/" + provider + "/healthcheck")
                 if not wait_for(lambda: history() != previous, 8):
                     raise AssertionError("provider health refresh produced no new history")
                 time.sleep(.2)
@@ -318,7 +331,33 @@ def main():
             refresh()
             check("A-recovers-preempts-B", group(MEDIA)["now"] == expected[0])
             fast_name = "IK: 🇯🇵 日本Z12 | IEPL"
-            check("ikuuu-both-groups-select-lowest-delay", wait_for(lambda: group(FIRST)["now"] == fast_name and group(DEFAULT)["now"] == fast_name, 20))
+            if ordered_ikuuu:
+                first_name = "IK: 🇯🇵 日本Z01 | IEPL"
+                def both_choose(name):
+                    return wait_for(lambda: group(FIRST)["now"] == name and group(DEFAULT)["now"] == name, 8)
+                refresh("dual-ikuuu")
+                check("ikuuu-healthy-priority-node-stays-despite-faster-alternative", both_choose(first_name))
+                jp_fast.delay = .001
+                refresh("dual-ikuuu")
+                check("ikuuu-latency-improvement-does-not-switch-either-group", both_choose(first_name))
+                jp_slow.alive = False
+                refresh("dual-ikuuu")
+                check("ikuuu-failed-priority-nodes-fail-over-in-both-groups", both_choose(fast_name))
+                before_recovery = len(TRAIL)
+                # Exercise the actual chain while the original first hop is down.
+                request = urllib.request.Request(endpoint + "/proxies/" + urllib.parse.quote("TikTok-ISP-Local", safe="") +
+                    "/delay?" + urllib.parse.urlencode(dict(url=test_url, timeout=5000, **{"expected": "204"})))
+                with URLLIB.open(request, timeout=8) as response:
+                    check("fixed-ISP-probe-succeeds-after-first-hop-failover", "delay" in json.loads(response.read()))
+                check("ISP-probe-uses-failover-first-hop", any(label == "IK-fast" and port == isp.server_address[1]
+                      for label, _, port in TRAIL[before_recovery:]))
+                jp_slow.alive = True
+                refresh("dual-ikuuu")
+                check("ikuuu-recovered-priority-node-preempts-in-both-groups", both_choose(first_name))
+                selected_ik_label = "IK-slow"
+            else:
+                check("ikuuu-both-groups-select-lowest-delay", wait_for(lambda: group(FIRST)["now"] == fast_name and group(DEFAULT)["now"] == fast_name, 20))
+                selected_ik_label = "IK-fast"
             def route(host):
                 before = len(TRAIL)
                 connection = http.client.HTTPConnection("127.0.0.1", merged["mixed-port"], timeout=5)
@@ -331,15 +370,15 @@ def main():
             for service, host in service_domains.items():
                 check("route-media-" + service, route(host) == ["A"])
             for host in ("claude.ai", "github.com", "google.example.test"):
-                check("route-default-" + host, route(host) == ["IK-fast"])
+                check("route-default-" + host, route(host) == [selected_ik_label])
             check("route-dedicated-github-download", route("objects.githubusercontent.com") == ["A"])
             check("manual-direct-remains-direct", route("pve.yangnas.cn") == [])
             check("china-domain-remains-direct", route("china.example.test") == [])
             before = len(TRAIL)
             check("tiktok-full-chain-includes-fixed-ISP", route("tiktok.example.test") == ["ISP"])
             check("tiktok-ISP-connection-actually-traverses-selected-first-hop",
-                  any(label == "IK-fast" and port == isp.server_address[1] for label, _, port in TRAIL[before:]))
-            report = dict(profileId=PROFILE, candidateVersion=VERSION, passed=True, caseCount=len(cases), cases=cases,
+                  any(label == selected_ik_label and port == isp.server_address[1] for label, _, port in TRAIL[before:]))
+            report = dict(profileId=PROFILE, candidateVersion=version, passed=True, caseCount=len(cases), cases=cases,
                           coreVersion=subprocess.check_output([args.core, "-v"], text=True).splitlines()[0],
                           officialMergeSource="vernesong/OpenClash@e553e82", fixturesOnly=True,
                           routerAccess=False, realSubscriptionsUsed=False, formalAcceptance=False)
@@ -347,6 +386,11 @@ def main():
             print(json.dumps(report))
         except Exception:
             if process and process.poll() is None:
+                if ordered_ikuuu:
+                    ik_state = api("/providers/proxies/dual-ikuuu")
+                    print(json.dumps({"firstHop": group(FIRST), "defaultGroup": group(DEFAULT),
+                        "ikuuuHealth": [{"name": n["name"], "state": n.get("extra", {}).get(test_url, {})}
+                                        for n in ik_state["proxies"]]}))
                 state = api("/providers/proxies/dual-liangxinyun")
                 print(json.dumps({"providerDiagnostic": {k: v for k, v in state.items() if k != "proxies"},
                                   "sampleNode": state["proxies"][0]}))

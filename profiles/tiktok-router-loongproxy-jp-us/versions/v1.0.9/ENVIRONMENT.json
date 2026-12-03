@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tiktok-router-loongproxy-jp-us",
+  "version": "1.0.9",
+  "status": "pending",
+  "behaviorChanged": true,
+  "environment": {
+    "openclashVersion": "unknown",
+    "openclashBuild": "unknown",
+    "mihomoVersion": "unknown",
+    "mihomoBuild": "unknown",
+    "openwrtVersion": "unknown",
+    "deviceArchitecture": "unknown",
+    "deviceModel": "unknown"
+  },
+  "runtimeConfiguration": {
+    "activeConfigLabel": "unknown",
+    "enabledModulesInOrder": [],
+    "settingsBaseline": "unknown",
+    "settingsDeviations": []
+  },
+  "evidence": {
+    "source": "none",
+    "capturedAt": null,
+    "rawDebugLogCommitted": false,
+    "runtimeAcceptance": "not-run",
+    "userConfirmed": false,
+    "summary": "2026-12-03仅完成本地开发；目标设备当前版本、设置与模块顺序尚无本候选日志。v1.0.8的2026-11-26记录仅为历史参考（OpenClash0.48.002、alpha-gbc76c13、CatWrt/OpenWrt x86_64），没有证据证明今天未变。本候选改变运行选择行为，不复用旧验收。待用户手动验证和脱敏日志。"
+  },
+  "reusedFromVersion": null,
+  "setupDocument": "SETUP.md"
+}
