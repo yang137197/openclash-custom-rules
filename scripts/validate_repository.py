@@ -537,6 +537,9 @@ def validate_profile_artifacts(profile_id, profile, modules):
         if entry.get("selectionPolicy") == "ordered-fallback":
             from build_native_failover import validate_scope
             validate_scope(modules[module_path], modules[local_template_path])
+        if entry.get("selectionPolicy") == "ordered-fallback-russia":
+            from build_russia_routing import validate_scope
+            validate_scope(modules[module_path], modules[local_template_path])
         additional_direct_rules_path = entry.get("additionalDirectRulesPath")
         if additional_direct_rules_path:
             read(additional_direct_rules_path)
@@ -568,6 +571,10 @@ def validate_native_stable(profile_id, profile, modules):
     entry = profile["versions"][profile["currentVersion"]]
     if entry.get("selectionPolicy") == "ordered-fallback":
         from build_native_failover import validate_scope
+        def validate(cloud, local, payload):
+            validate_scope(cloud, local)
+    elif entry.get("selectionPolicy") == "ordered-fallback-russia":
+        from build_russia_routing import validate_scope
         def validate(cloud, local, payload):
             validate_scope(cloud, local)
     fixed = modules[entry["modulePath"]]

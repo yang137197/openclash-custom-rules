@@ -21,6 +21,7 @@ import yaml
 
 from build_dual_subscription import ROOT, PROFILE, VERSION, FIRST, EXIT, MEDIA, DEFAULT, SERVICES
 from strict_yaml import load_yaml
+from build_russia_routing import RUSSIA, RU_PROVIDER, IK_PROVIDER_FILTER, RU_FIXTURE_SHA
 
 URLLIB = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -174,6 +175,7 @@ def main():
     parser.add_argument("--official-yaml", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--version", default=VERSION, help="Catalog version to validate; defaults to the released baseline")
+    parser.add_argument("--russia-rules", type=Path, help="Pinned real category-ru.mrs for Russia routing tests")
     args = parser.parse_args()
     version = args.version
     version_directory = ROOT / "profiles" / PROFILE / "versions" / f"v{version}"
@@ -211,6 +213,10 @@ def main():
             cloud = load_yaml(cloud_path.read_text(encoding="utf-8"), module=True)
             local = load_yaml((version_directory / "local-tiktok-proxy.conf").read_text(encoding="utf-8"), module=True)
             ordered_ikuuu = cloud["proxy-groups!"][0]["type"] == "fallback"
+            russia_enabled = any(g["name"] == RUSSIA for g in cloud["proxy-groups!"])
+            if russia_enabled:
+                assert args.russia_rules and hashlib.sha256(args.russia_rules.read_bytes()).hexdigest() == RU_FIXTURE_SHA
+                ru_a, ru_b = proxy("RU-A", .15), proxy("RU-B", .005)
             base = dict(**{"mixed-port": free_port(), "allow-lan": False, "mode": "rule",
                            "external-controller": "127.0.0.1:" + str(free_port()),
                            "proxy-groups": [{"name": "美国", "type": "select", "proxies": ["DIRECT"]}],
@@ -226,7 +232,12 @@ def main():
             merged = official_merge(args.ruby, args.official_yaml, base_path,
                                     [local_path, cloud_path], home / "merged.yaml")
             check("official-merge-replaces-groups-keeps-plugin-base", merged["sentinel"] == base["sentinel"] and
-                  [g["name"] for g in merged["proxy-groups"]] == [FIRST, EXIT, MEDIA, DEFAULT])
+                  [g["name"] for g in merged["proxy-groups"]] == [g["name"] for g in cloud["proxy-groups!"]])
+            if russia_enabled:
+                provider = merged["proxy-providers"]["dual-ikuuu"]
+                original = local["proxy-providers"]["dual-ikuuu"]
+                check("official-merge-widens-only-ikuuu-provider-filter", provider["filter"] == IK_PROVIDER_FILTER and
+                      {k: v for k, v in provider.items() if k != "filter"} == {k: v for k, v in original.items() if k != "filter"})
             check("official-merge-retains-entire-selected-direct-payload", merged["rule-providers"]["Manual-Direct"]["payload"] ==
                   cloud["rule-providers"]["Manual-Direct"]["payload"])
             check("official-merge-consumes-nested-dns-operators-with-absent-base", "nameserver-policy" in merged["dns"] and
@@ -237,6 +248,9 @@ def main():
             # unknown node cannot masquerade as minimum-delay selection.
             ik_nodes = [node(f"🇯🇵 日本Z{n:02d} | IEPL", jp_fast if n == 12 else jp_slow) for n in range(1, 13)]
             ik_nodes += [node("🇺🇸 美国Z01 | IEPL", jp_fast), node("日本专线01|BGP|流媒体", jp_fast)]
+            if russia_enabled:
+                ik_nodes += [node("🇷🇺 俄罗斯Z01 | IEPL", ru_a), node("RU02 | IEPL", ru_b), node("Россия 03", ru_b),
+                             node("Peru 01", jp_fast), node("Brunei 02", jp_fast)]
             lxy_nodes = [node(f"🇯🇵日本高速{n:02d}|BGP|CUCM", c) for n in range(6, 0, -1)]
             lxy_nodes += [node(f"🇯🇵日本专线{n:02d}|BGP|流媒体", a if n == 1 else b) for n in range(5, 0, -1)]
             lxy_nodes += [node("新加坡专线01|BGP|流媒体", c), node("日本Z01 | IEPL", c), node("日本专线100|BGP|流媒体", c)]
@@ -251,11 +265,21 @@ def main():
             for g in merged["proxy-groups"]:
                 g.update(url=test_url, interval=3600)
             service_domains = {s: f"{s}.example.test" for s in SERVICES}
+            if russia_enabled:
+                service_domains["telegram"] = "telegram.org"
             for name, pd in merged["rule-providers"].items():
                 if pd["type"] != "http":
                     continue
+                if russia_enabled and name == RU_PROVIDER:
+                    fixture_path = home / "category-ru.mrs"
+                    fixture_path.write_bytes(args.russia_rules.read_bytes())
+                    pd.update(type="file", path=str(fixture_path))
+                    pd.pop("url")
+                    continue
                 fixture_path = home / (name + ".yaml")
-                domains = [service_domains[name[5:]]] if name.startswith("dual-") else ["china.example.test"]
+                domains = [service_domains[name[5:]]] if name.startswith("dual-") else ["china.example.test", "china.example.ru"]
+                if russia_enabled and name == "dual-telegram":
+                    domains.append("t.me")
                 fixture_path.write_text(yaml.safe_dump({"payload": domains}), encoding="utf-8")
                 pd.update(type="file", format="yaml", path=str(fixture_path))
                 pd.pop("url")
@@ -279,7 +303,7 @@ def main():
             # Real source equality was checked immediately after the official
             # merge. Use synthetic data for routing so daily edits (including
             # an empty list) never have to preserve any particular user domain.
-            merged["rule-providers"]["Manual-Direct"]["payload"] = ["DOMAIN,manual.example.test"]
+            merged["rule-providers"]["Manual-Direct"]["payload"] = ["DOMAIN,manual.example.test", "DOMAIN,manual.example.ru"]
             config_path = home / "config.yaml"
             config_path.write_text(yaml.safe_dump(merged, allow_unicode=True, sort_keys=False, width=100000), encoding="utf-8")
             tested = subprocess.run([args.core, "-t", "-d", str(home), "-f", str(config_path)], capture_output=True)
@@ -309,6 +333,9 @@ def main():
             check("subscription-shuffle-and-added-numbers-preserve-priority", group(MEDIA)["all"] == expected)
             check("supplier-isolation-and-new-ikuuu-Z12-in-both-groups", group(FIRST)["all"] == group(DEFAULT)["all"] and len(group(FIRST)["all"]) == 12 and all("日本Z" in n for n in group(FIRST)["all"]))
             check("isp-group-only-fixed-local-exit", group(EXIT)["all"] == ["TikTok-ISP-Local"])
+            if russia_enabled:
+                expected_ru = ["IK: 🇷🇺 俄罗斯Z01 | IEPL", "IK: RU02 | IEPL", "IK: Россия 03"]
+                check("russia-only-ikuuu-russian-nodes-in-provider-order", group(RUSSIA)["all"] == expected_ru)
             def refresh(provider="dual-liangxinyun"):
                 def history():
                     entry = api("/providers/proxies/" + provider)["proxies"][0]
@@ -365,10 +392,12 @@ def main():
             def route(host):
                 before = len(TRAIL)
                 connection = http.client.HTTPConnection("127.0.0.1", merged["mixed-port"], timeout=5)
-                connection.request("GET", f"http://{host}:{origin_port}/sample", headers={"Connection": "close"})
-                response = connection.getresponse()
-                body = response.read()
-                connection.close()
+                try:
+                    connection.request("GET", f"http://{host}:{origin_port}/sample", headers={"Connection": "close"})
+                    response = connection.getresponse()
+                    body = response.read()
+                finally:
+                    connection.close()
                 assert response.status == 200 and body == b"local-fixture-ok", host
                 return [entry[0] for entry in TRAIL[before:] if entry[2] == origin_port]
             for service, host in service_domains.items():
@@ -378,6 +407,37 @@ def main():
             check("route-dedicated-github-download", route("objects.githubusercontent.com") == ["A"])
             check("manual-direct-remains-direct", route("manual.example.test") == [])
             check("china-domain-remains-direct", route("china.example.test") == [])
+            if russia_enabled:
+                refresh("dual-ikuuu")
+                check("russia-healthy-first-node-wins-over-faster-node", group(RUSSIA)["now"] == expected_ru[0])
+                for host in ("www.ozon.ru", "seller.ozon.com", "cdn.ozonusercontent.com", "api.vk.com", "sun9.userapi.com",
+                             "yandex.com", "mail.ru", "wildberries.ru", "avito.ru", "gosuslugi.ru", "rutube.ru",
+                             "example.xn--p1ai", "example.su"):
+                    check("route-real-russia-list-" + host, route(host) == ["RU-A"])
+                for host in ("vk.com.evil.example", "ozon.com.evil.example", "ru.evil.example"):
+                    check("russia-domain-boundary-" + host, route(host) == [selected_ik_label])
+                check("russia-list-does-not-capture-existing-telegram-media-route", route("t.me") == ["A"])
+                check("manual-direct-precedes-russia", route("manual.example.ru") == [])
+                check("china-domain-precedes-russia", route("china.example.ru") == [])
+                ru_a.alive = False
+                refresh("dual-ikuuu")
+                check("russia-failed-first-node-fails-over", group(RUSSIA)["now"] == expected_ru[1] and route("seller.ozon.com") == ["RU-B"])
+                ru_a.alive = True
+                refresh("dual-ikuuu")
+                check("russia-recovered-first-node-preempts", group(RUSSIA)["now"] == expected_ru[0] and route("api.vk.com") == ["RU-A"])
+                ru_a.alive = ru_b.alive = False
+                refresh("dual-ikuuu")
+                before_failure = len(TRAIL)
+                try:
+                    route("seller.ozon.com")
+                except (OSError, AssertionError, http.client.HTTPException):
+                    failed = True
+                else:
+                    failed = False
+                check("all-russian-nodes-failed-never-falls-back-to-japan-media-or-direct", failed and not any(
+                      host == "seller.ozon.com" and port == origin_port for _, host, port in TRAIL[before_failure:]))
+                ru_a.alive = ru_b.alive = True
+                refresh("dual-ikuuu")
             before = len(TRAIL)
             check("tiktok-full-chain-includes-fixed-ISP", route("tiktok.example.test") == ["ISP"])
             check("tiktok-ISP-connection-actually-traverses-selected-first-hop",
@@ -386,6 +446,8 @@ def main():
                           coreVersion=subprocess.check_output([args.core, "-v"], text=True).splitlines()[0],
                           officialMergeSource="vernesong/OpenClash@e553e82", fixturesOnly=True,
                           routerAccess=False, realSubscriptionsUsed=False, formalAcceptance=False)
+            if russia_enabled:
+                report["russiaRulesFixtureSha256"] = RU_FIXTURE_SHA
             args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             print(json.dumps(report))
         except Exception:

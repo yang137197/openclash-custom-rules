@@ -32,6 +32,8 @@ TikTok UDP进入核心时按保护规则REJECT，不因此更换美国ISP出口�
 
 ## 历史版本
 
+v1.0.10 / candidate：[俄罗斯分流需求](versions/v1.0.10/REQUIREMENTS.md)、[手动应用与回退](versions/v1.0.10/SETUP.md)、[规则来源](versions/v1.0.10/RULE_SOURCES.json)、[验证](versions/v1.0.10/VALIDATION.md)、[待验环境](versions/v1.0.10/ENVIRONMENT.json)。新增iKuuu俄罗斯顺序fallback，现有本地模板不变，正式滚动仍v1.0.9。
+
 v1.0.8：原生双订阅正式版，两个iKuuu组为最低延迟url-test；本版v1.0.9明确改为顺序故障回退，恢复回切，不统计近期稳定性。旧快照保留。
 
 v1.0.7：自动化手动直连生成和滚动同步，用户于2026-10-28验收。v1.0.6及更早发布快照保留。原方案早期Claude经ISP、默认美国和手选首跳要求由v1.0.8明确重构替代，旧合同不改写。
