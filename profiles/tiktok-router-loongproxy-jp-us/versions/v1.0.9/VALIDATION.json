@@ -51,7 +51,7 @@
   "fixturesOnly": true,
   "routerAccess": false,
   "realSubscriptionsUsed": false,
-  "formalAcceptance": false,
+  "formalAcceptance": true,
   "validatedAt": "2026-12-03",
   "unitTestCount": 60,
   "stableBaselineRegression": {
@@ -87,7 +87,7 @@
     "confirmed": true,
     "releaseAuthorized": true,
     "testedCommit": "2c2d85603ac8604981969bb9f58134bb52c3ee91",
-    "runtimeLogReceived": false
+    "runtimeLogReceived": true
   },
   "ciEvidence": {
     "url": "https://github.com/yang137197/openclash-custom-rules/actions/runs/47248962836",
@@ -100,5 +100,22 @@
     "routerAccess": false,
     "realSubscriptionsUsed": false,
     "runtimeEvidenceReplaced": false
+  },
+  "runtimeEvidence": {
+    "capturedAt": "2026-12-04 10:16:59",
+    "source": "debug-log and user module-order screenshot",
+    "groupDefinitionsExact": true,
+    "ruleProviderDefinitionsExact": true,
+    "manualDirectContentOrderAndDuplicatesExact": true,
+    "observedManualDirectCount": 148,
+    "ruleCount": 37,
+    "exactRuleCount": 28,
+    "maskedIpRuleCount": 9,
+    "dnsCompatibleWithLogMasking": true,
+    "moduleOrderConfirmedByScreenshot": true,
+    "originalLogCommitted": false,
+    "originalScreenshotCommitted": false,
+    "tiktokSeenInLogSample": false,
+    "businessAcceptanceSource": "user confirmation on 2026-12-04"
   }
 }
