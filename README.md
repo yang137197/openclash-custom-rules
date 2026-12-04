@@ -10,6 +10,8 @@
 
 ## 日常滚动覆写订阅
 
+开发候选：[v1.0.10 俄罗斯分流](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.10/REQUIREMENTS.md)，待实机验收；[应用与回退](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.10/SETUP.md)。正式滚动仍为v1.0.9。
+
 本版仅两个iKuuu组由最低延迟改为原生顺序fallback；不筛选近期稳定性、不保证最低延迟，前序恢复会回切。运行文件与已验收候选原字节相同。
 
 继续使用原地址，正式发布后包含v1.0.9；以后手动直连域名仍通过此地址更新：

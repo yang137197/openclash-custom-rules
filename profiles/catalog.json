@@ -301,6 +301,37 @@
           "releaseUrl": "https://github.com/yang137197/openclash-custom-rules/releases/tag/tiktok-router-loongproxy-jp-us-v1.0.9",
           "versionedModuleUrl": "https://raw.githubusercontent.com/yang137197/openclash-custom-rules/tiktok-router-loongproxy-jp-us-v1.0.9/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.9/openclash-overwrite.conf",
           "releaseNotesPath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.9/RELEASE_NOTES.md"
+        },
+        "1.0.10": {
+          "status": "candidate",
+          "kind": "native-dual-subscription-jp",
+          "selectionPolicy": "ordered-fallback-russia",
+          "versionDirectory": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.10",
+          "modulePath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.10/openclash-overwrite.conf",
+          "moduleSha256": "7f59685fd2bc30e36314f74e988f1a9e9bea5200d6083d63fea8d1b77434484f",
+          "localModuleTemplatePath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.10/local-tiktok-proxy.conf",
+          "localTemplateSha256": "0860797f702ba8189e07324ba06b5fc956594199abdf36e0cd9e4f90deacedb0",
+          "requirementsPath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.10/REQUIREMENTS.md",
+          "setupPath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.10/SETUP.md",
+          "environmentPath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.10/ENVIRONMENT.json",
+          "requirements": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5",
+            "R6",
+            "R7",
+            "R8",
+            "R9",
+            "R10"
+          ],
+          "manualRulesPath": "rules/manual-direct.yaml",
+          "localProxyName": "TikTok-ISP-Local",
+          "firstHopGroup": "TikTok首跳",
+          "firstHopProvider": "iKuuu",
+          "tiktokGroup": "Tiktok美国出口测速",
+          "foreignGroup": "ikuuu-默认代理"
         }
       },
       "manualRulesPath": "rules/manual-direct.yaml",
