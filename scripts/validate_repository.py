@@ -534,6 +534,9 @@ def validate_profile_artifacts(profile_id, profile, modules):
             if "localTemplateSha256" in entry and (profile_id != JP or compare_versions(version, "1.0.8") >= 0):
                 require(entry["localTemplateSha256"] == sha(read(local_template_path)),
                         f"{profile_id} v{version}: local template hash mismatch")
+        if entry.get("selectionPolicy") == "ordered-fallback":
+            from build_native_failover import validate_scope
+            validate_scope(modules[module_path], modules[local_template_path])
         additional_direct_rules_path = entry.get("additionalDirectRulesPath")
         if additional_direct_rules_path:
             read(additional_direct_rules_path)
@@ -563,6 +566,10 @@ def validate_native_stable(profile_id, profile, modules):
     from copy import deepcopy
     from dual_subscription_contract import validate
     entry = profile["versions"][profile["currentVersion"]]
+    if entry.get("selectionPolicy") == "ordered-fallback":
+        from build_native_failover import validate_scope
+        def validate(cloud, local, payload):
+            validate_scope(cloud, local)
     fixed = modules[entry["modulePath"]]
     local = modules[entry["localModuleTemplatePath"]]
     payload = validate_manual_direct_payload(fixed["rule-providers"]["Manual-Direct"]["payload"])

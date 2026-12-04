@@ -35,10 +35,11 @@ jobs:
         run: |
           ruby -ryaml -e 'puts RUBY_VERSION'
           python3 scripts/verify_dual_subscription_native.py --core "$RUNNER_TEMP/dual-jp-tools/mihomo" --ruby ruby --official-yaml "$RUNNER_TEMP/dual-jp-tools/YAML.rb" --report "$RUNNER_TEMP/dual-jp-native-report.json"
+          python3 scripts/verify_dual_subscription_native.py --version 1.0.9 --core "$RUNNER_TEMP/dual-jp-tools/mihomo" --ruby ruby --official-yaml "$RUNNER_TEMP/dual-jp-tools/YAML.rb" --report "$RUNNER_TEMP/dual-jp-failover-report.json"
       - uses: actions/upload-artifact@v4
         with:
           name: dual-jp-native-validation
-          path: ${{ runner.temp }}/dual-jp-native-report.json
+          path: ${{ runner.temp }}/dual-jp-*-report.json
       - name: Check diff whitespace
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}

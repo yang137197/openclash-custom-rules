@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tiktok-router-loongproxy-jp-us",
+  "version": "1.0.9",
+  "status": "verified",
+  "behaviorChanged": true,
+  "environment": {
+    "openclashVersion": "0.48.002",
+    "openclashBuild": "not separately identified; debug log reports plugin 0.48.002",
+    "mihomoVersion": "alpha",
+    "mihomoBuild": "gbc76c13",
+    "openwrtVersion": "OpenWrt 24.10.2 r7492-3fda82b52; kernel 6.12.38",
+    "deviceArchitecture": "x86_64",
+    "deviceModel": "Intel Pentium Silver N6005 @ 2.00GHz, 4C4T; SMBIOS model reported as Default string"
+  },
+  "runtimeConfiguration": {
+    "activeConfigLabel": "ikuuu",
+    "enabledModulesInOrder": [
+      "内建 openclash_custom_overwrite…（界面置顶，无启用开关）",
+      "完整云订阅模块（界面前缀 openclash-overwrit…，启用）",
+      "配对本地模块（界面前缀 openclash-loongpr…，启用）"
+    ],
+    "settingsBaseline": "deviations",
+    "settingsDeviations": [
+      "IPv6代理实际启用，IPv6模式为Mix混合、区域绕过启用；SETUP保留原建议关闭。运行核心ipv6及DNS ipv6仍为false。本次沿用已验收设备实际设置，不写UCI、不调整开关。"
+    ]
+  },
+  "evidence": {
+    "source": "debug-log",
+    "capturedAt": "2026-12-04",
+    "rawDebugLogCommitted": false,
+    "runtimeAcceptance": "passed",
+    "userConfirmed": true,
+    "summary": "用户于2026-12-04确认v1.0.9已验收并授权正式发布；随后提供10:16:59生成的本候选调试日志和模块列表截图。日志确认OpenClash0.48.002、运行alpha-gbc76c13、OpenWrt24.10.2、N6005/x86_64及内核6.12.38；四组定义和规则提供商与已验收候选逐项一致，148条手动直连同序含重复项一致。37条规则仅9条IP规则受日志掩码影响，其余28条相同；DNS结构和非掩码字段一致，IP掩码与候选兼容，不能独立恢复被遮蔽地址。覆写模块段为空，截图补证内建脚本置顶、云在本地上方且两者启用；名称截断，按可见前缀记录；用户另以文字确认从上到下为内置模块→完整云覆写→本地模块，仅云和本地模块启用，无其他启用模块。日志采样有普通代理与良心云流量，没有TikTok采样；播放、故障/恢复及回退通过来自用户整体验收，不把采样当作独立证明。原始日志/截图不入仓，真实订阅与ISP凭据未读取或公开。"
+  },
+  "reusedFromVersion": null,
+  "setupDocument": "SETUP.md",
+  "testedArtifact": {
+    "commit": "2c2d85603ac8604981969bb9f58134bb52c3ee91",
+    "cloudSha256": "656fb13859f276b4fef51ad09b8327e3fc256ccdbfbddc97b51c056f222a3519",
+    "localTemplateSha256": "0860797f702ba8189e07324ba06b5fc956594199abdf36e0cd9e4f90deacedb0"
+  },
+  "runtimeObservations": {
+    "logGeneratedAt": "2026-12-04 10:16:59",
+    "proxyMode": "rule",
+    "dnsMode": "fake-ip",
+    "coreIpv6": false,
+    "dnsIpv6": false,
+    "tunEnable": true,
+    "tunStack": "system",
+    "pluginIpv6ProxyEnabled": true,
+    "pluginDisableQuicEnabled": true,
+    "modulesOrderSource": "user screenshot and explicit text confirmation; raw debug module section empty"
+  }
+}

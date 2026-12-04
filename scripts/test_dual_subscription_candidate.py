@@ -22,11 +22,19 @@ class DualSubscriptionTests(unittest.TestCase):
 
     def test_daily_rolling_payload_matches_source_without_changing_runtime_contract(self):
         source = load_yaml((ROOT / "rules/manual-direct.yaml").read_text(encoding="utf-8"))["payload"]
-        rolling = load_yaml((ROOT / f"profiles/{PROFILE}/overwrite/openclash-overwrite.conf").read_text(encoding="utf-8"), module=True)
-        expected = copy.deepcopy(self.cloud)
+        profile = json.loads((ROOT / "profiles/catalog.json").read_text(encoding="utf-8"))["profiles"][PROFILE]
+        current = profile["versions"][profile["currentVersion"]]
+        fixed = load_yaml((ROOT / current["modulePath"]).read_text(encoding="utf-8"), module=True)
+        local = load_yaml((ROOT / current["localModuleTemplatePath"]).read_text(encoding="utf-8"), module=True)
+        rolling = load_yaml((ROOT / profile["latestModulePath"]).read_text(encoding="utf-8"), module=True)
+        expected = copy.deepcopy(fixed)
         expected["rule-providers"]["Manual-Direct"]["payload"] = source
         self.assertEqual(rolling, expected)
-        validate(rolling, self.local, source)
+        if current.get("selectionPolicy") == "ordered-fallback":
+            from build_native_failover import validate_scope
+            validate_scope(rolling, local)
+        else:
+            validate(rolling, local, source)
 
     def test_candidate_extends_existing_version_line_and_keeps_stable_rolling(self):
         import validate_repository as validator
@@ -66,9 +74,11 @@ class DualSubscriptionTests(unittest.TestCase):
         import validate_repository as validator
         catalog = json.loads((ROOT / "profiles/catalog.json").read_text(encoding="utf-8"))
         profile = catalog["profiles"][PROFILE]
-        entry = profile["versions"][VERSION]
-        modules = {entry["modulePath"]: self.cloud, entry["localModuleTemplatePath"]: self.local,
-                   profile["latestModulePath"]: copy.deepcopy(self.cloud)}
+        entry = profile["versions"][profile["currentVersion"]]
+        fixed = load_yaml(validator.read(entry["modulePath"]), module=True)
+        local = load_yaml(validator.read(entry["localModuleTemplatePath"]), module=True)
+        modules = {entry["modulePath"]: fixed, entry["localModuleTemplatePath"]: local,
+                   profile["latestModulePath"]: copy.deepcopy(fixed)}
         modules[profile["latestModulePath"]]["dns"]["prefer-h3"] = True
         with self.assertRaisesRegex(ValueError, "only the generated"):
             validator.validate_native_stable(PROFILE, profile, modules)
