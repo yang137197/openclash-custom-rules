@@ -88,5 +88,17 @@
     "releaseAuthorized": true,
     "testedCommit": "2c2d85603ac8604981969bb9f58134bb52c3ee91",
     "runtimeLogReceived": false
+  },
+  "ciEvidence": {
+    "url": "https://github.com/yang137197/openclash-custom-rules/actions/runs/47248962836",
+    "headSha": "eb425212703bbebb433ce27da446181bdb70150e",
+    "conclusion": "success",
+    "verifiedAt": "2026-12-04",
+    "pythonRegressionCount": 60,
+    "linuxNativeCandidateCases": 41,
+    "linuxNativeBaselineCases": 36,
+    "routerAccess": false,
+    "realSubscriptionsUsed": false,
+    "runtimeEvidenceReplaced": false
   }
 }
