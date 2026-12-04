@@ -276,6 +276,10 @@ def main():
             merged["dns"] = {"enable": True, "listen": "127.0.0.1:" + str(free_port()),
                              "nameserver": [dns_address], "default-nameserver": [dns_address],
                              "proxy-server-nameserver": [dns_address], "enhanced-mode": "redir-host"}
+            # Real source equality was checked immediately after the official
+            # merge. Use synthetic data for routing so daily edits (including
+            # an empty list) never have to preserve any particular user domain.
+            merged["rule-providers"]["Manual-Direct"]["payload"] = ["DOMAIN,manual.example.test"]
             config_path = home / "config.yaml"
             config_path.write_text(yaml.safe_dump(merged, allow_unicode=True, sort_keys=False, width=100000), encoding="utf-8")
             tested = subprocess.run([args.core, "-t", "-d", str(home), "-f", str(config_path)], capture_output=True)
@@ -372,7 +376,7 @@ def main():
             for host in ("claude.ai", "github.com", "google.example.test"):
                 check("route-default-" + host, route(host) == [selected_ik_label])
             check("route-dedicated-github-download", route("objects.githubusercontent.com") == ["A"])
-            check("manual-direct-remains-direct", route("pve.yangnas.cn") == [])
+            check("manual-direct-remains-direct", route("manual.example.test") == [])
             check("china-domain-remains-direct", route("china.example.test") == [])
             before = len(TRAIL)
             check("tiktok-full-chain-includes-fixed-ISP", route("tiktok.example.test") == ["ISP"])
