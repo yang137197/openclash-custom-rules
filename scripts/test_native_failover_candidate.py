@@ -17,13 +17,18 @@ class NativeFailoverTests(unittest.TestCase):
         self.assertEqual((DIRECTORY / "local-tiktok-proxy.conf").read_bytes(),
                          (BASE_DIRECTORY / "local-tiktok-proxy.conf").read_bytes())
 
-    def test_candidate_never_replaces_current_stable_or_rolling(self):
+    def test_version_lifecycle_keeps_candidate_out_of_stable_rolling(self):
         catalog = json.loads((ROOT / "profiles/catalog.json").read_text(encoding="utf-8"))
         profile = catalog["profiles"][PROFILE]
-        self.assertEqual(profile["currentVersion"], "1.0.8")
-        self.assertEqual(profile["versions"][VERSION]["status"], "candidate")
+        entry = profile["versions"][VERSION]
         rolling = load_yaml((ROOT / profile["latestModulePath"]).read_text(encoding="utf-8"), module=True)
-        self.assertEqual(rolling["proxy-groups!"][0]["type"], "url-test")
+        if entry["status"] == "candidate":
+            self.assertEqual(profile["currentVersion"], "1.0.8")
+            self.assertEqual(rolling["proxy-groups!"][0]["type"], "url-test")
+        else:
+            self.assertEqual(entry["status"], "stable")
+            self.assertEqual(profile["currentVersion"], VERSION)
+            validate_scope(rolling, self.local)
 
     def test_latency_selection_and_other_runtime_changes_are_rejected(self):
         for index in (0, 2, 3):

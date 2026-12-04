@@ -81,5 +81,12 @@
     "coreExecutableSha256": "3252ed9449c0e904fd07452b18366b90da77e14a5696e567de11d7839d6cf4b6",
     "officialYamlSha256": "1249abf411e1df9e8fe542fb3584f34a27e6e3a587942e5d9f759a32b1bd8261",
     "coreProvenance": "沿用v1.0.8本地验证工具，记录本轮EXE哈希；本轮重复下载官方归档未完成，未重新进行归档到EXE的字节比较。官方compatible归档元数据SHA256与v1.0.8记录一致。"
+  },
+  "userAcceptance": {
+    "reportedAt": "2026-12-04",
+    "confirmed": true,
+    "releaseAuthorized": true,
+    "testedCommit": "2c2d85603ac8604981969bb9f58134bb52c3ee91",
+    "runtimeLogReceived": false
   }
 }

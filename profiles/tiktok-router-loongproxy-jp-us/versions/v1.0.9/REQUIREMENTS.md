@@ -1,6 +1,6 @@
 # tiktok-router-loongproxy-jp-us v1.0.9 需求合同
 
-状态：**candidate，待实机验证**。2026-12-03 用户要求自动测速、故障转移，并明确选择“保留无控制器约束，接受原生按顺序故障回退，无法保证近期稳定且最低延迟”；GLOBAL 与固定美国 ISP 保持原边界。此选择取代最初的历史稳定性筛选要求，不能把原生 fallback 描述成已实现该筛选。
+状态：**candidate，用户已确认验收，正式发布证据待补齐**。2026-12-03 用户要求自动测速、故障转移，并明确选择“保留无控制器约束，接受原生按顺序故障回退，无法保证近期稳定且最低延迟”；GLOBAL 与固定美国 ISP 保持原边界。此选择取代最初的历史稳定性筛选要求，不能把原生 fallback 描述成已实现该筛选。
 
 本候选沿现有方案从 v1.0.8 递增；不修改已发布快照、正式滚动覆写或当前稳定版本标注。继承的 D1–D13 在此完整列出；F1–F4 记录本次变更与验收。
 
@@ -36,3 +36,7 @@
 - [OpenClash 用户指南](https://raw.githubusercontent.com/vernesong/OpenClash/dev/.github/skills/openclash-user-guide/SKILL.md)，及 [16-overwrite-module-format.md](https://raw.githubusercontent.com/vernesong/OpenClash/dev/.github/skills/openclash-user-guide/16-overwrite-module-format.md) §16.1、§16.2。
 - [Mihomo fallback 文档](https://wiki.metacubex.one/config/proxy-groups/fallback/)与[历史实机核心对应的 findAliveProxy 源码](https://github.com/MetaCubeX/mihomo/blob/bc76c1398c6e70089367a30169d0df7c7f77c42d/adapter/outboundgroup/fallback.go)：未人工固定时遍历节点，返回顺序中第一个 AliveForTestUrl 为真的节点。
 - [url-test 文档](https://wiki.metacubex.one/config/proxy-groups/url-test/)中的 tolerance 为切换容差，不是历史稳定性过滤。此候选不承诺最低延迟、不统计近期稳定性、不提供防抖隔离期；单次健康检测恢复可能立即重新获得优先级。
+
+## 2026-12-04 验收与发布授权
+
+用户明确确认“v1.0.9已验收，发布正式版”。已记录为用户验收通过与正式发布授权，运行模块保持所测2c2d856固定提交的原字节。当前缺少本候选调试日志和准确环境记录，按DEVELOPMENT_RULES.md第66行保持candidate；此项为发布证据缺口，不表示撤销用户验收。日志补齐后沿既有授权继续正式发布，不再重复索取发布批准。

@@ -20,13 +20,18 @@
     "settingsDeviations": []
   },
   "evidence": {
-    "source": "none",
-    "capturedAt": null,
+    "source": "user-report",
+    "capturedAt": "2026-12-04",
     "rawDebugLogCommitted": false,
-    "runtimeAcceptance": "not-run",
-    "userConfirmed": false,
-    "summary": "2026-12-03仅完成本地开发；目标设备当前版本、设置与模块顺序尚无本候选日志。v1.0.8的2026-11-26记录仅为历史参考（OpenClash0.48.002、alpha-gbc76c13、CatWrt/OpenWrt x86_64），没有证据证明今天未变。本候选改变运行选择行为，不复用旧验收。待用户手动验证和脱敏日志。"
+    "runtimeAcceptance": "passed",
+    "userConfirmed": true,
+    "summary": "2026-12-04用户明确确认“v1.0.9已验收，发布正式版”，已记录验收与发布授权。测试候选来源为2c2d85603ac8604981969bb9f58134bb52c3ee91。本轮未提供v1.0.9对应调试日志，插件/核心/系统当前版本、模块顺序与设置偏差尚未核对；环境字段继续unknown，状态继续pending，不沿用v1.0.8旧日志，不宣称已满足正式发布门禁。"
   },
   "reusedFromVersion": null,
-  "setupDocument": "SETUP.md"
+  "setupDocument": "SETUP.md",
+  "testedArtifact": {
+    "commit": "2c2d85603ac8604981969bb9f58134bb52c3ee91",
+    "cloudSha256": "656fb13859f276b4fef51ad09b8327e3fc256ccdbfbddc97b51c056f222a3519",
+    "localTemplateSha256": "0860797f702ba8189e07324ba06b5fc956594199abdf36e0cd9e4f90deacedb0"
+  }
 }
