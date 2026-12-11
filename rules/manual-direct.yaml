@@ -87,6 +87,7 @@ payload:
   - DOMAIN-SUFFIX,definitionupdates.microsoft.com
   - DOMAIN-SUFFIX,ctldl.windowsupdate.com
   - DOMAIN-SUFFIX,adl.windows.com
+  - DOMAIN-SUFFIX,microsoft.com
 
   # ----------------------------------------------------------
   # Microsoft Store / 激活 / 授权 / Windows 设备服务
