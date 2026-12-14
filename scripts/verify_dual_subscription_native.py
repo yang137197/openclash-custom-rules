@@ -23,6 +23,7 @@ from build_dual_subscription import ROOT, PROFILE, VERSION, FIRST, EXIT, MEDIA, 
 from strict_yaml import load_yaml
 from build_russia_routing import RUSSIA, RU_PROVIDER, IK_PROVIDER_FILTER, RU_FIXTURE_SHA
 from build_cn_direct import CN_RULE
+from build_ikuuu_dns import NODE_POLICY, PLACEHOLDERS
 
 URLLIB = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -134,18 +135,46 @@ class HTTPServer(http.server.ThreadingHTTPServer):
     request_queue_size = 128
 
 
+NODE_ZONE = "ik-fixture.test"
+
+
 class DNS(socketserver.BaseRequestHandler):
-    def handle(self):
-        packet, sock = self.request
+    def answer(self, packet, private=False):
         end = 12
+        labels = []
         while packet[end]:
+            labels.append(packet[end + 1:end + 1 + packet[end]].decode("ascii"))
             end += packet[end] + 1
+        host = ".".join(labels).lower()
         end += 5
         question = packet[12:end]
         is_a = packet[end - 4:end - 2] == b"\x00\x01"
+        if is_a:
+            self.server.queries.add(host)
+            # The ordinary resolver cannot return any IP for an iKuuu entry.
+            # The dedicated TCP resolver cannot answer unrelated queries.
+            in_zone = host == NODE_ZONE or host.endswith("." + NODE_ZONE)
+            is_a = private == in_zone
         header = packet[:2] + b"\x81\x80\x00\x01" + (b"\x00\x01" if is_a else b"\x00\x00") + b"\x00\x00\x00\x00"
         answer = b"\xc0\x0c\x00\x01\x00\x01\x00\x00\x00\x01\x00\x04\x7f\x00\x00\x01" if is_a else b""
-        sock.sendto(header + question + answer, self.client_address)
+        return header + question + answer
+
+    def handle(self):
+        packet, sock = self.request
+        sock.sendto(self.answer(packet), self.client_address)
+
+
+class NodeDNS(DNS):
+    def handle(self):
+        self.request.settimeout(3)
+        try:
+            with self.request.makefile("rb") as stream:
+                while True:
+                    size = int.from_bytes(exact(stream, 2), "big")
+                    response = self.answer(exact(stream, size), private=True)
+                    self.request.sendall(len(response).to_bytes(2, "big") + response)
+        except OSError:
+            return
 
 
 def start(server):
@@ -213,6 +242,14 @@ def main():
                           else version_directory / "openclash-overwrite.conf")
             cloud = load_yaml(cloud_path.read_text(encoding="utf-8"), module=True)
             local = load_yaml((version_directory / "local-tiktok-proxy.conf").read_text(encoding="utf-8"), module=True)
+            private_dns = current_profile["versions"][version].get("nodeDnsPolicy") == "router-local-ikuuu"
+            if private_dns:
+                check("public-template-only-has-dns-placeholders", local["dns"] == {NODE_POLICY + "!": PLACEHOLDERS})
+                node_dns = TCPServer(("127.0.0.1", 0), NodeDNS)
+                node_dns.queries = set()
+                servers.append(start(node_dns))
+                node_policy = {"+." + NODE_ZONE: f"tcp://resolver.example.test:{node_dns.server_address[1]}"}
+                local["dns"][NODE_POLICY + "!"] = node_policy
             ordered_ikuuu = cloud["proxy-groups!"][0]["type"] == "fallback"
             russia_enabled = any(g["name"] == RUSSIA for g in cloud["proxy-groups!"])
             cn_suffix_direct = CN_RULE in cloud["rules!"]
@@ -230,7 +267,7 @@ def main():
             # HTTP at this stage; synthetic files are substituted afterwards.
             for pd in local["proxy-providers"].values():
                 pd["url"] = "http://127.0.0.1:1/local-fixture-only"
-            local_path.write_text("[YAML]\n" + yaml.safe_dump(local, allow_unicode=True), encoding="utf-8")
+            local_path.write_text("[YAML]\n" + yaml.safe_dump(local, allow_unicode=True, sort_keys=False), encoding="utf-8")
             merged = official_merge(args.ruby, args.official_yaml, base_path,
                                     [local_path, cloud_path], home / "merged.yaml")
             check("official-merge-replaces-groups-keeps-plugin-base", merged["sentinel"] == base["sentinel"] and
@@ -247,6 +284,21 @@ def main():
                       merged["rules"].index(CN_RULE) + 1 == merged["rules"].index("GEOSITE,tiktok," + EXIT))
             check("official-merge-consumes-nested-dns-operators-with-absent-base", "nameserver-policy" in merged["dns"] and
                   not any(key.endswith(("!", "+", "-", "*")) for key in merged["dns"]))
+            if private_dns:
+                check("official-merge-preserves-only-local-node-policy", merged["dns"].get(NODE_POLICY) == node_policy)
+                # Also exercise plugin defaults and a provider's ordinary DNS policy.
+                base["dns"] = {NODE_POLICY: {"+.stale.test": "127.0.0.1"}, "nameserver-policy": node_policy}
+                base_path.write_text(yaml.safe_dump(base), encoding="utf-8")
+                clean = official_merge(args.ruby, args.official_yaml, base_path, [local_path, cloud_path],
+                                       home / "with-plugin-dns.yaml")
+                check("official-merge-removes-stale-node-policy-and-keeps-business-dns", clean == merged)
+                old_cloud = version_directory.parent / "v1.0.11" / "openclash-overwrite.conf"
+                old = official_merge(args.ruby, args.official_yaml, base_path, [local_path, old_cloud],
+                                     home / "old-cloud.yaml")
+                check("previous-cloud-reproduces-node-policy-loss", old["dns"][NODE_POLICY] == {})
+                old["dns"][NODE_POLICY] = node_policy
+                old["rule-providers"]["Manual-Direct"]["payload"] = merged["rule-providers"]["Manual-Direct"]["payload"]
+                check("only-node-dns-diff-after-merge-with-same-manual-payload", old == merged)
             def node(name, server):
                 return dict(name=name, type="http", server="127.0.0.1", port=server.server_address[1])
             # The fastest node is deliberately last, so choosing the first
@@ -259,6 +311,12 @@ def main():
             lxy_nodes = [node(f"🇯🇵日本高速{n:02d}|BGP|CUCM", c) for n in range(6, 0, -1)]
             lxy_nodes += [node(f"🇯🇵日本专线{n:02d}|BGP|流媒体", a if n == 1 else b) for n in range(5, 0, -1)]
             lxy_nodes += [node("新加坡专线01|BGP|流媒体", c), node("日本Z01 | IEPL", c), node("日本专线100|BGP|流媒体", c)]
+            if private_dns:
+                ik_nodes[0]["server"] = "jp.entry." + NODE_ZONE
+                ru_node = next(n for n in ik_nodes if "俄罗斯Z01" in n["name"])
+                media_node = next(n for n in lxy_nodes if "日本专线01" in n["name"])
+                ru_node["server"] = "ru.entry." + NODE_ZONE
+                media_node["server"] = NODE_ZONE + ".other.test"
             test_url = f"http://127.0.0.1:{origin_port}/generate_204"
             for key, nodes in (("dual-ikuuu", ik_nodes), ("dual-liangxinyun", lxy_nodes)):
                 fixture_path = home / (key + ".yaml")
@@ -305,13 +363,18 @@ def main():
             merged["geo-auto-update"] = False
             merged["geox-url"] = {"geosite": "http://127.0.0.1:1/no-external-geodata", "geoip": "http://127.0.0.1:1/no-external-geodata"}
             dns_server = start(socketserver.ThreadingUDPServer(("127.0.0.1", 0), DNS))
+            dns_server.queries = set()
             servers.append(dns_server)
             dns_address = "127.0.0.1:" + str(dns_server.server_address[1])
             # Resolve only after rule matching: static hosts would turn every
             # fixture destination into a private IP before the real rules run.
+            runtime_dns = merged["dns"]
             merged["dns"] = {"enable": True, "listen": "127.0.0.1:" + str(free_port()),
                              "nameserver": [dns_address], "default-nameserver": [dns_address],
                              "proxy-server-nameserver": [dns_address], "enhanced-mode": "redir-host"}
+            if private_dns:
+                merged["dns"][NODE_POLICY] = runtime_dns[NODE_POLICY]
+                merged["dns"]["respect-rules"] = runtime_dns["respect-rules"]
             # Real source equality was checked immediately after the official
             # merge. Use synthetic data for routing so daily edits (including
             # an empty list) never have to preserve any particular user domain.
@@ -462,6 +525,12 @@ def main():
             check("tiktok-full-chain-includes-fixed-ISP", route("tiktok.example.test") == ["ISP"])
             check("tiktok-ISP-connection-actually-traverses-selected-first-hop",
                   any(label == selected_ik_label and port == isp.server_address[1] for label, _, port in TRAIL[before:]))
+            if private_dns:
+                dedicated = {"jp.entry." + NODE_ZONE, "ru.entry." + NODE_ZONE}
+                check("jp-and-ru-use-dedicated-tcp-dns-only", node_dns.queries == dedicated and
+                      not dedicated.intersection(dns_server.queries))
+                check("node-resolver-host-bootstraps-locally", "resolver.example.test" in dns_server.queries)
+                check("unrelated-media-node-uses-default-dns", NODE_ZONE + ".other.test" in dns_server.queries)
             report = dict(profileId=PROFILE, candidateVersion=version, passed=True, caseCount=len(cases), cases=cases,
                           coreVersion=subprocess.check_output([args.core, "-v"], text=True).splitlines()[0],
                           officialMergeSource="vernesong/OpenClash@e553e82", fixturesOnly=True,

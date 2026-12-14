@@ -540,8 +540,15 @@ def validate_profile_artifacts(profile_id, profile, modules):
         if entry.get("selectionPolicy") == "ordered-fallback-russia":
             from build_russia_routing import validate_scope
             validate_scope(modules[module_path], modules[local_template_path])
+        if profile_id == JP and version == "1.0.12":
+            require(entry.get("nodeDnsPolicy") == "router-local-ikuuu" and
+                    entry.get("selectionPolicy") == "ordered-fallback-russia-cn-direct",
+                    "v1.0.12 requires router-local iKuuu DNS and unchanged group selection")
         if entry.get("selectionPolicy") == "ordered-fallback-russia-cn-direct":
-            from build_cn_direct import validate_scope
+            if entry.get("nodeDnsPolicy") == "router-local-ikuuu":
+                from build_ikuuu_dns import validate_scope
+            else:
+                from build_cn_direct import validate_scope
             validate_scope(modules[module_path], modules[local_template_path])
         additional_direct_rules_path = entry.get("additionalDirectRulesPath")
         if additional_direct_rules_path:
@@ -581,7 +588,10 @@ def validate_native_stable(profile_id, profile, modules):
         def validate(cloud, local, payload):
             validate_scope(cloud, local)
     elif entry.get("selectionPolicy") == "ordered-fallback-russia-cn-direct":
-        from build_cn_direct import validate_scope
+        if entry.get("nodeDnsPolicy") == "router-local-ikuuu":
+            from build_ikuuu_dns import validate_scope
+        else:
+            from build_cn_direct import validate_scope
         def validate(cloud, local, payload):
             validate_scope(cloud, local)
     fixed = modules[entry["modulePath"]]

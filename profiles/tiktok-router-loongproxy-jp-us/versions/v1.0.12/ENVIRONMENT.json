@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tiktok-router-loongproxy-jp-us",
+  "version": "1.0.12",
+  "status": "pending",
+  "behaviorChanged": true,
+  "environment": {
+    "openclashVersion": "unknown",
+    "openclashBuild": "unknown",
+    "mihomoVersion": "unknown",
+    "mihomoBuild": "unknown",
+    "openwrtVersion": "unknown",
+    "deviceArchitecture": "unknown",
+    "deviceModel": "unknown"
+  },
+  "runtimeConfiguration": {
+    "activeConfigLabel": "unknown",
+    "enabledModulesInOrder": [],
+    "settingsBaseline": "unknown",
+    "settingsDeviations": []
+  },
+  "evidence": {
+    "source": "none",
+    "capturedAt": null,
+    "rawDebugLogCommitted": false,
+    "runtimeAcceptance": "not-run",
+    "userConfirmed": false,
+    "summary": "2026-12-14 用户同意只调整 iKuuu 入口 DNS。旧版日志反映节点策略为空，另有入口 TCP 超时。没有本版实机验收，不能断定改动能消除全部间歇性故障。"
+  },
+  "reusedFromVersion": null,
+  "setupDocument": "SETUP.md",
+  "targetReference": {
+    "version": "1.0.11",
+    "source": "2026-12-14 OpenClash debug log, previous candidate only",
+    "openclashVersion": "0.48.002",
+    "mihomoVersion": "alpha-gbc76c13",
+    "openwrtVersion": "OpenWrt 24.10.2 r7492-3fda82b52",
+    "deviceArchitecture": "x86_64",
+    "deviceModel": "QEMU Standard PC (i440FX + PIIX), 2C2T",
+    "kernel": "6.12.38",
+    "luci": "git-25.193.28761-d26f9e0-1",
+    "activeConfigLabel": "iKuuu main configuration",
+    "purpose": "Pre-change target only. Confirm actual module order, dedicated DNS, traffic and rollback on v1.0.12."
+  }
+}

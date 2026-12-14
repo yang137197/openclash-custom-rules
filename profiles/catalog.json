@@ -360,6 +360,34 @@
           "firstHopProvider": "iKuuu",
           "tiktokGroup": "Tiktok美国出口测速",
           "foreignGroup": "ikuuu-默认代理"
+        },
+        "1.0.12": {
+          "status": "candidate",
+          "kind": "native-dual-subscription-jp",
+          "selectionPolicy": "ordered-fallback-russia-cn-direct",
+          "versionDirectory": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.12",
+          "modulePath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.12/openclash-overwrite.conf",
+          "moduleSha256": "ac2888951a5883bdc399efc518c3ce9b4bb599ef499d211d5e266eda590105e5",
+          "localModuleTemplatePath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.12/local-tiktok-proxy.conf",
+          "localTemplateSha256": "df73ff7202503d21fe5252f05cf517e014d98be7bc3927e39887389be01977a7",
+          "requirementsPath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.12/REQUIREMENTS.md",
+          "setupPath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.12/SETUP.md",
+          "environmentPath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.12/ENVIRONMENT.json",
+          "requirements": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5",
+            "N6"
+          ],
+          "manualRulesPath": "rules/manual-direct.yaml",
+          "localProxyName": "TikTok-ISP-Local",
+          "firstHopGroup": "TikTok首跳",
+          "firstHopProvider": "iKuuu",
+          "tiktokGroup": "Tiktok美国出口测速",
+          "foreignGroup": "ikuuu-默认代理",
+          "nodeDnsPolicy": "router-local-ikuuu"
         }
       },
       "manualRulesPath": "rules/manual-direct.yaml",

@@ -10,7 +10,9 @@
 
 ## 日常滚动覆写订阅
 
-最新开发候选：[v1.0.11 全部.cn域名直连](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.11/REQUIREMENTS.md)，继承俄罗斯候选及当前手动清单；[应用与回退](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.11/SETUP.md)。待实机验收，正式滚动仍v1.0.9。
+最新开发候选 [v1.0.12 iKuuu 节点专用 DNS](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.12/REQUIREMENTS.md) 继承 v1.0.11 的 .cn 直连与俄罗斯分流。需要同时更新云模块和已填写的本地模块，见[应用与回退](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.12/SETUP.md)。等待实机验证，正式滚动仍为 v1.0.9。
+
+开发候选：[v1.0.11 全部.cn域名直连](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.11/REQUIREMENTS.md)，继承俄罗斯候选及当前手动清单；[应用与回退](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.11/SETUP.md)。待实机验收，正式滚动仍v1.0.9。
 
 开发候选：[v1.0.10 俄罗斯分流](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.10/REQUIREMENTS.md)，待实机验收；[应用与回退](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.10/SETUP.md)。正式滚动仍为v1.0.9。
 
