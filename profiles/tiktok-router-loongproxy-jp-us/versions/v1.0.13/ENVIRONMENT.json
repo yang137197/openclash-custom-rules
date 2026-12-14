@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tiktok-router-loongproxy-jp-us",
+  "version": "1.0.13",
+  "status": "pending",
+  "behaviorChanged": true,
+  "environment": {
+    "openclashVersion": "unknown",
+    "openclashBuild": "unknown",
+    "mihomoVersion": "unknown",
+    "mihomoBuild": "unknown",
+    "openwrtVersion": "unknown",
+    "deviceArchitecture": "unknown",
+    "deviceModel": "unknown"
+  },
+  "runtimeConfiguration": {
+    "activeConfigLabel": "unknown",
+    "enabledModulesInOrder": [],
+    "settingsBaseline": "unknown",
+    "settingsDeviations": []
+  },
+  "evidence": {
+    "source": "none",
+    "capturedAt": null,
+    "rawDebugLogCommitted": false,
+    "runtimeAcceptance": "not-run",
+    "userConfirmed": false,
+    "summary": "本版待实机验收。2026-12-14 的原始与运行配置快照仅作开发依据。预约原为每周一 00:00，未核实开关和实际执行情况。"
+  },
+  "reusedFromVersion": null,
+  "setupDocument": "SETUP.md",
+  "targetReference": {
+    "version": "1.0.11",
+    "source": "2026-12-14 OpenClash debug log, previous candidate only",
+    "openclashVersion": "0.48.002",
+    "mihomoVersion": "alpha-gbc76c13",
+    "openwrtVersion": "OpenWrt 24.10.2 r7492-3fda82b52",
+    "deviceArchitecture": "x86_64",
+    "deviceModel": "QEMU Standard PC (i440FX + PIIX), 2C2T",
+    "kernel": "6.12.38",
+    "luci": "git-25.193.28761-d26f9e0-1",
+    "activeConfigLabel": "iKuuu main configuration",
+    "purpose": "Historical target only. Verify local action, automatic subscription refresh, five groups, business traffic and rollback on v1.0.13."
+  }
+}

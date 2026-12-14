@@ -32,6 +32,8 @@ TikTok UDP进入核心时按保护规则REJECT，不因此更换美国ISP出口�
 
 ## 历史版本
 
+v1.0.13 / candidate · [自动继承 iKuuu 节点 DNS](versions/v1.0.13/REQUIREMENTS.md) · [完整云覆写](versions/v1.0.13/openclash-overwrite.conf) · [本地模板](versions/v1.0.13/local-tiktok-proxy.conf) · [操作与更新频率](versions/v1.0.13/SETUP.md) · [验证](versions/v1.0.13/VALIDATION.md) · [实机待验](versions/v1.0.13/ENVIRONMENT.json)。本地模块先读取节点映射，云模块再覆盖普通业务 DNS。正式滚动未变。
+
 v1.0.12 / candidate：[节点专用 DNS 需求](versions/v1.0.12/REQUIREMENTS.md)、[手动应用与回退](versions/v1.0.12/SETUP.md)、[本地占位模板](versions/v1.0.12/local-tiktok-proxy.conf)、[验证](versions/v1.0.12/VALIDATION.md)、[待验环境](versions/v1.0.12/ENVIRONMENT.json)。仅在本地填写订阅指定的节点域名后缀和 TCP DNS。需配对使用本版云模块，不改路由和检测参数。
 
 v1.0.11 / candidate：[.cn直连需求](versions/v1.0.11/REQUIREMENTS.md)、[手动应用与回退](versions/v1.0.11/SETUP.md)、[验证](versions/v1.0.11/VALIDATION.md)、[待验环境](versions/v1.0.11/ENVIRONMENT.json)。在v1.0.10上仅增加.cn后缀直连，保留其他分流和TikTok链；同步main当前手动清单，不更新正式滚动。

@@ -28,7 +28,7 @@
 
 不能把v1.0.8本地模块与v1.0.7云模块混用；旧云只有日本-入口，会造成dialer-proxy找不到TikTok首跳。修改ISP密码仅改本地模块，保存后重启OpenClash。
 
-真实订阅和凭据不入仓；Release只附一个.conf占位模板，字段映射和虚构示例写在正文。已发布快照及历史.conf.example保留不可改写。模块只含[YAML]，不写UCI或自动调整插件开关。
+真实订阅和凭据不入仓；Release只附一个.conf占位模板，字段映射和虚构示例写在正文。已发布快照及历史.conf.example保留不可改写。模块默认只含 [YAML]。唯一例外为 v1.0.13 本地模板内固定的一条 [Overwrite] DNS 继承操作，见[合同 A1–A6](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.13/REQUIREMENTS.md)。不写 UCI 或自动调整插件开关。
 
 ## 永久维护流程
 

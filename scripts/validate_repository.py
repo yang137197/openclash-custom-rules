@@ -12,6 +12,7 @@ from functools import cmp_to_key
 from pathlib import Path
 
 from strict_yaml import load_yaml
+import build_inherited_dns as inherited_dns
 from sync_manual_direct import (
     parse_payload as parse_manual_direct_payload,
     validate_payload as validate_manual_direct_payload,
@@ -176,6 +177,22 @@ def read(path):
 
 def sha(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def load_module(relative, text):
+    if relative == inherited_dns.LOCAL_PATH:
+        return inherited_dns.load_local(text)
+    return load_yaml(text, module=True)
+
+
+def cn_scope(entry):
+    if entry.get("nodeDnsPolicy") == inherited_dns.POLICY:
+        return inherited_dns.validate_scope
+    if entry.get("nodeDnsPolicy") == "router-local-ikuuu":
+        from build_ikuuu_dns import validate_scope
+    else:
+        from build_cn_direct import validate_scope
+    return validate_scope
 
 
 def valid_iso_date(value):
@@ -544,12 +561,13 @@ def validate_profile_artifacts(profile_id, profile, modules):
             require(entry.get("nodeDnsPolicy") == "router-local-ikuuu" and
                     entry.get("selectionPolicy") == "ordered-fallback-russia-cn-direct",
                     "v1.0.12 requires router-local iKuuu DNS and unchanged group selection")
+        if profile_id == JP and version == inherited_dns.VERSION:
+            require(entry.get("nodeDnsPolicy") == inherited_dns.POLICY and
+                    entry.get("selectionPolicy") == "ordered-fallback-russia-cn-direct" and
+                    local_template_path == inherited_dns.LOCAL_PATH,
+                    "v1.0.13 requires local subscription DNS inheritance and the existing routing policy")
         if entry.get("selectionPolicy") == "ordered-fallback-russia-cn-direct":
-            if entry.get("nodeDnsPolicy") == "router-local-ikuuu":
-                from build_ikuuu_dns import validate_scope
-            else:
-                from build_cn_direct import validate_scope
-            validate_scope(modules[module_path], modules[local_template_path])
+            cn_scope(entry)(modules[module_path], modules[local_template_path])
         additional_direct_rules_path = entry.get("additionalDirectRulesPath")
         if additional_direct_rules_path:
             read(additional_direct_rules_path)
@@ -588,10 +606,7 @@ def validate_native_stable(profile_id, profile, modules):
         def validate(cloud, local, payload):
             validate_scope(cloud, local)
     elif entry.get("selectionPolicy") == "ordered-fallback-russia-cn-direct":
-        if entry.get("nodeDnsPolicy") == "router-local-ikuuu":
-            from build_ikuuu_dns import validate_scope
-        else:
-            from build_cn_direct import validate_scope
+        validate_scope = cn_scope(entry)
         def validate(cloud, local, payload):
             validate_scope(cloud, local)
     fixed = modules[entry["modulePath"]]
@@ -817,7 +832,7 @@ def main():
         relative = path.relative_to(ROOT).as_posix()
         content = read(relative)
         require("uci set " not in content.lower(), f"{relative}: plugin mutation not allowed")
-        modules[relative] = load_yaml(content, module=True)
+        modules[relative] = load_module(relative, content)
     expected_modules = set()
     for profile in catalog["profiles"].values():
         if profile["status"] == "stable":
@@ -848,7 +863,9 @@ def main():
     for path in ROOT.rglob("*.md"):
         if ".git" in path.parts:
             continue
-        for target in re.findall(r"\]\(([^\s)]+)\)", path.read_text(encoding="utf-8")):
+        # A bracket followed by a parenthesis in a fenced regex is not a link.
+        prose = re.sub(r"(?ms)^```[^\n]*\n.*?^```[ \t]*$", "", path.read_text(encoding="utf-8"))
+        for target in re.findall(r"\]\(([^\s)]+)\)", prose):
             if "://" in target or target.startswith("#"):
                 continue
             require((path.parent / target.split("#")[0]).exists(), f"broken local link in {path.relative_to(ROOT)}: {target}")

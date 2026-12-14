@@ -24,6 +24,8 @@ from strict_yaml import load_yaml
 from build_russia_routing import RUSSIA, RU_PROVIDER, IK_PROVIDER_FILTER, RU_FIXTURE_SHA
 from build_cn_direct import CN_RULE
 from build_ikuuu_dns import NODE_POLICY, PLACEHOLDERS
+import build_inherited_dns as inherited_dns
+import verify_inherited_dns
 
 URLLIB = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -241,15 +243,25 @@ def main():
             cloud_path = (ROOT / current_profile["latestModulePath"] if current_profile["currentVersion"] == version
                           else version_directory / "openclash-overwrite.conf")
             cloud = load_yaml(cloud_path.read_text(encoding="utf-8"), module=True)
-            local = load_yaml((version_directory / "local-tiktok-proxy.conf").read_text(encoding="utf-8"), module=True)
-            private_dns = current_profile["versions"][version].get("nodeDnsPolicy") == "router-local-ikuuu"
+            local_text = (version_directory / "local-tiktok-proxy.conf").read_text(encoding="utf-8")
+            policy_type = current_profile["versions"][version].get("nodeDnsPolicy")
+            inherit = version == inherited_dns.VERSION
+            private_dns = inherit or policy_type == "router-local-ikuuu"
+            if inherit:
+                local = inherited_dns.load_local(local_text)
+                inherited_dns.validate_scope(cloud, local)
+                check("only-approved-local-dns-action", policy_type == inherited_dns.POLICY)
+            else:
+                local = load_yaml(local_text, module=True)
             if private_dns:
-                check("public-template-only-has-dns-placeholders", local["dns"] == {NODE_POLICY + "!": PLACEHOLDERS})
+                if not inherit:
+                    check("public-template-only-has-dns-placeholders", local["dns"] == {NODE_POLICY + "!": PLACEHOLDERS})
                 node_dns = TCPServer(("127.0.0.1", 0), NodeDNS)
                 node_dns.queries = set()
                 servers.append(start(node_dns))
                 node_policy = {"+." + NODE_ZONE: f"tcp://resolver.example.test:{node_dns.server_address[1]}"}
-                local["dns"][NODE_POLICY + "!"] = node_policy
+                if not inherit:
+                    local["dns"][NODE_POLICY + "!"] = node_policy
             ordered_ikuuu = cloud["proxy-groups!"][0]["type"] == "fallback"
             russia_enabled = any(g["name"] == RUSSIA for g in cloud["proxy-groups!"])
             cn_suffix_direct = CN_RULE in cloud["rules!"]
@@ -267,9 +279,13 @@ def main():
             # HTTP at this stage; synthetic files are substituted afterwards.
             for pd in local["proxy-providers"].values():
                 pd["url"] = "http://127.0.0.1:1/local-fixture-only"
-            local_path.write_text("[YAML]\n" + yaml.safe_dump(local, allow_unicode=True, sort_keys=False), encoding="utf-8")
-            merged = official_merge(args.ruby, args.official_yaml, base_path,
-                                    [local_path, cloud_path], home / "merged.yaml")
+            if inherit:
+                merged = verify_inherited_dns.verify(args, home, base, local, cloud_path,
+                                                     node_policy, check, official_merge)
+            else:
+                local_path.write_text("[YAML]\n" + yaml.safe_dump(local, allow_unicode=True, sort_keys=False), encoding="utf-8")
+                merged = official_merge(args.ruby, args.official_yaml, base_path,
+                                        [local_path, cloud_path], home / "merged.yaml")
             check("official-merge-replaces-groups-keeps-plugin-base", merged["sentinel"] == base["sentinel"] and
                   [g["name"] for g in merged["proxy-groups"]] == [g["name"] for g in cloud["proxy-groups!"]])
             if russia_enabled:
@@ -282,9 +298,9 @@ def main():
             if cn_suffix_direct:
                 check("official-merge-keeps-cn-rule-before-business-routing", merged["rules"].count(CN_RULE) == 1 and
                       merged["rules"].index(CN_RULE) + 1 == merged["rules"].index("GEOSITE,tiktok," + EXIT))
-            check("official-merge-consumes-nested-dns-operators-with-absent-base", "nameserver-policy" in merged["dns"] and
+            check("official-merge-consumes-nested-dns-operators", "nameserver-policy" in merged["dns"] and
                   not any(key.endswith(("!", "+", "-", "*")) for key in merged["dns"]))
-            if private_dns:
+            if private_dns and not inherit:
                 check("official-merge-preserves-only-local-node-policy", merged["dns"].get(NODE_POLICY) == node_policy)
                 # Also exercise plugin defaults and a provider's ordinary DNS policy.
                 base["dns"] = {NODE_POLICY: {"+.stale.test": "127.0.0.1"}, "nameserver-policy": node_policy}
