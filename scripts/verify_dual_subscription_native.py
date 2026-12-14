@@ -22,6 +22,7 @@ import yaml
 from build_dual_subscription import ROOT, PROFILE, VERSION, FIRST, EXIT, MEDIA, DEFAULT, SERVICES
 from strict_yaml import load_yaml
 from build_russia_routing import RUSSIA, RU_PROVIDER, IK_PROVIDER_FILTER, RU_FIXTURE_SHA
+from build_cn_direct import CN_RULE
 
 URLLIB = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -214,6 +215,7 @@ def main():
             local = load_yaml((version_directory / "local-tiktok-proxy.conf").read_text(encoding="utf-8"), module=True)
             ordered_ikuuu = cloud["proxy-groups!"][0]["type"] == "fallback"
             russia_enabled = any(g["name"] == RUSSIA for g in cloud["proxy-groups!"])
+            cn_suffix_direct = CN_RULE in cloud["rules!"]
             if russia_enabled:
                 assert args.russia_rules and hashlib.sha256(args.russia_rules.read_bytes()).hexdigest() == RU_FIXTURE_SHA
                 ru_a, ru_b = proxy("RU-A", .15), proxy("RU-B", .005)
@@ -240,6 +242,9 @@ def main():
                       {k: v for k, v in provider.items() if k != "filter"} == {k: v for k, v in original.items() if k != "filter"})
             check("official-merge-retains-entire-selected-direct-payload", merged["rule-providers"]["Manual-Direct"]["payload"] ==
                   cloud["rule-providers"]["Manual-Direct"]["payload"])
+            if cn_suffix_direct:
+                check("official-merge-keeps-cn-rule-before-business-routing", merged["rules"].count(CN_RULE) == 1 and
+                      merged["rules"].index(CN_RULE) + 1 == merged["rules"].index("GEOSITE,tiktok," + EXIT))
             check("official-merge-consumes-nested-dns-operators-with-absent-base", "nameserver-policy" in merged["dns"] and
                   not any(key.endswith(("!", "+", "-", "*")) for key in merged["dns"]))
             def node(name, server):
@@ -280,10 +285,17 @@ def main():
                 domains = [service_domains[name[5:]]] if name.startswith("dual-") else ["china.example.test", "china.example.ru"]
                 if russia_enabled and name == "dual-telegram":
                     domains.append("t.me")
+                if cn_suffix_direct and name == "dual-youtube":
+                    domains.append("media-collision.example.cn")
                 fixture_path.write_text(yaml.safe_dump({"payload": domains}), encoding="utf-8")
                 pd.update(type="file", format="yaml", path=str(fixture_path))
                 pd.pop("url")
-            (home / "geosite.dat").write_bytes(geosite("tiktok", ["tiktok.example.test"]) + geosite("google", ["google.example.test"]) + geosite("private", ["lan"]) + geosite("cn", ["china.example.test"]))
+            (home / "geosite.dat").write_bytes(
+                geosite("tiktok", ["tiktok.example.test"] + (["tiktok-collision.example.cn"] if cn_suffix_direct else [])) +
+                geosite("google", ["google.example.test"] + (["google-collision.example.cn"] if cn_suffix_direct else [])) +
+                geosite("private", ["lan"]) + geosite("cn", ["china.example.test"]))
+            if cn_suffix_direct:
+                merged["rule-providers"]["ru-critical"]["payload"].append("+.russia-collision.example.cn")
             # Non-matching CIDRs avoid external geodata downloads while retaining
             # actual GEOIP-rule parsing in the native core.
             geo = b"".join(field(1, field(1, code.encode()) + field(2, field(1, bytes(ip)) + b"\x10\x20"))
@@ -407,6 +419,14 @@ def main():
             check("route-dedicated-github-download", route("objects.githubusercontent.com") == ["A"])
             check("manual-direct-remains-direct", route("manual.example.test") == [])
             check("china-domain-remains-direct", route("china.example.test") == [])
+            if cn_suffix_direct:
+                for host in ("unlisted.example.cn", "deep.sub.example.cn", "example.com.cn", "example.net.cn",
+                             "xn--fsqu00a.cn", "Mixed.Example.CN", "root.example.cn.", "foreign-hosted.example.cn",
+                             "media-collision.example.cn", "google-collision.example.cn", "russia-collision.example.cn",
+                             "tiktok-collision.example.cn"):
+                    check("cn-suffix-direct-without-cn-list-" + host, route(host) == [])
+                for host in ("example.cn.evil.example", "contains-cn.example", "cnn.com"):
+                    check("cn-suffix-boundary-default-" + host, route(host) == [selected_ik_label])
             if russia_enabled:
                 refresh("dual-ikuuu")
                 check("russia-healthy-first-node-wins-over-faster-node", group(RUSSIA)["now"] == expected_ru[0])
