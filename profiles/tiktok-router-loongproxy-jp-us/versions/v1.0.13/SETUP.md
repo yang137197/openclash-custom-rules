@@ -1,18 +1,28 @@
-# v1.0.13 试用、检查与回退
+# v1.0.13 部署、检查与回退
 
-tiktok-router-loongproxy-jp-us · candidate · 2026-12-14。使用一套完整云覆写和配对本地模块。保持原有订阅与美国出口凭据。无需安装服务、独立控制器或编辑系统脚本。
+tiktok-router-loongproxy-jp-us · stable · 2026-12-15。使用一套完整云覆写和配对本地模块。保持原有订阅与美国出口凭据。无需安装服务、独立控制器或编辑系统脚本。
 
 ## 开始前
 
 1. 在路由器本地备份当前能使用的两个模块、旧 URL、启用状态、匹配路径、顺序和原预约时间。已填写的模块与调试日志均含敏感信息，请勿公开。
 2. 在「服务 → OpenClash → 配置管理」确认当前主配置来自 iKuuu，原始配置包含顶层 `proxies` 和 `dns.nameserver-policy` 下的 `+.后缀` TCP 解析策略。若原始订阅只剩节点或被转换工具删去 DNS，先保留旧配置。不要把订阅链接或私人 DNS 写入云模块。
-3. 在「服务 → OpenClash → 运行状态 → 覆写模块」将唯一的完整云模块改为本次提供的固定提交 URL 并更新内容。正式 main 仍是 v1.0.9。不要同时启用旧云模块或手动重启尚未配对的模块。
+3. 在「服务 → OpenClash → 运行状态 → 覆写模块」将唯一的完整云模块改为下方滚动地址并更新内容。需要锁定快照时选标签固定地址。不要同时启用旧云模块或手动重启尚未配对的模块。
+
+**日常滚动覆写**
+
+https://raw.githubusercontent.com/yang137197/openclash-custom-rules/main/profiles/tiktok-router-loongproxy-jp-us/overwrite/openclash-overwrite.conf
+
+**v1.0.13 标签固定覆写**
+
+https://raw.githubusercontent.com/yang137197/openclash-custom-rules/tiktok-router-loongproxy-jp-us-v1.0.13/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.13/openclash-overwrite.conf
+
+已使用 `0cbc423` 配对候选时，只需切换云模块地址，保留已填写的本地模块，更新后统一重启。正式版沿用通过测试的原始字节，云模块首行仍保留 `candidate` 注释。版本状态以 [GitHub Release](https://github.com/yang137197/openclash-custom-rules/releases/tag/tiktok-router-loongproxy-jp-us-v1.0.13) 与校验值为准。
 
 ## 修改现有本地模块
 
 只需两处修改。已填的两个订阅 URL、ISP 参数、`proxy-providers:` 和 `proxies+:` 全部保留。若有额外自定义 DNS 或其他操作段，先核对差异，避免覆盖。
 
-**第一处**　在 `[YAML]` 之后、`proxy-providers:` 之前，将原来的 `dns: {}`（v1.0.11）或含手写 DNS 的整个 `<dns>`、`dns` 块（v1.0.12）替换为以下三行。不要重复添加 `[YAML]`。
+**第一处**　在 `[YAML]` 之后、`proxy-providers:` 之前，将原来的 `dns: {}`（v1.0.9 至 v1.0.11）或含手写 DNS 的整个 `<dns>`、`dns` 块（v1.0.12）替换为以下三行。不要重复添加 `[YAML]`。
 
 ```yaml
 <dns>: {}
@@ -46,6 +56,7 @@ ruby_edit "$CONFIG_FILE" "['dns']['proxy-server-nameserver-policy']" "(Value.dig
 
 出现解析失败、代理或播放中断时，恢复备份的完整云 URL 和内容、原本地模块、顺序、路径与启用状态。若调整了预约，也恢复备份的时间和开关。统一重启 OpenClash 并复测原有业务。不要仅删除 `[Overwrite]` 而保留空的节点策略。
 
+- 之前使用 v1.0.9 时，恢复该版本的本地模块和[上一正式版固定云覆写](https://raw.githubusercontent.com/yang137197/openclash-custom-rules/tiktok-router-loongproxy-jp-us-v1.0.9/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.9/openclash-overwrite.conf)。滚动地址会跟随当前正式版，无法锁定旧版。
 - 之前使用 v1.0.11 时，恢复配对的 `dns: {}` 和 [v1.0.11 固定云覆写](https://raw.githubusercontent.com/yang137197/openclash-custom-rules/971b6b8b64b68f894aff8c00a875ae213d1cce10/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.11/openclash-overwrite.conf)。
 - 之前使用 v1.0.12 时，恢复已填静态映射和 [v1.0.12 固定云覆写](https://raw.githubusercontent.com/yang137197/openclash-custom-rules/0eda1a8596dc5492ce60208695888a5225083d2e/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.12/openclash-overwrite.conf)。若原来使用其他版本，以自己的备份为准。
 
@@ -55,7 +66,7 @@ ruby_edit "$CONFIG_FILE" "['dns']['proxy-server-nameserver-policy']" "(Value.dig
 
 | 页面 | 设置 | 建议与条件 |
 |---|---|---|
-| 插件设置→模式设置 | 运行/代理模式 | 原基线Fake-IP增强、规则模式。本候选不改已有TUN/混合模式 |
+| 插件设置→模式设置 | 运行/代理模式 | 原基线Fake-IP增强、规则模式。本版不改已有TUN/混合模式 |
 | 同上 | UDP转发 | 沿用实际值。ISP udp:false不变 |
 | 同上 | 旁路网关兼容 | 主路由/回程正常建议关闭，只按回程证据调整 |
 | 插件设置→流量控制 | 路由器本机代理 | 原建议开启。显式DIRECT拉订阅需单独验证 |
@@ -63,7 +74,7 @@ ruby_edit "$CONFIG_FILE" "['dns']['proxy-server-nameserver-policy']" "(Value.dig
 | 同上 | 禁用QUIC | 原建议开启。沿用实际值 |
 | 同上 | 绕过服务器地址/仅允许内网访问 | 原建议开启。沿用基线 |
 | 同上 | 仅允许常用端口 | 原建议关闭。沿用基线 |
-| 插件设置→IPv6设置 | IPv6代理/DNS/区域绕过 | 原建议关闭。不因候选改现状，不宣称全网IPv6关闭 |
+| 插件设置→IPv6设置 | IPv6代理/DNS/区域绕过 | 原建议关闭。不因升级改现状，不宣称全网IPv6关闭 |
 | 插件设置→DNS设置 | 本地DNS劫持 | 原基线Dnsmasq转发。客户端使用路由器DNS |
 | 覆写设置→DNS设置 | 自定义上游/遵守路由规则/Fake-IP持久化 | 原基线开启。普通及直连解析器不变，入口策略由本地模块从完整订阅提取 |
 | 同上 | 附加上游/追加默认DNS/Fallback | 原基线关闭，由完整云模块管理 |
@@ -74,6 +85,6 @@ ruby_edit "$CONFIG_FILE" "['dns']['proxy-server-nameserver-policy']" "(Value.dig
 
 五组及提供商60秒/5秒/期望204/lazy:false。GLOBAL不定时检测。俄罗斯域名源每86400秒更新，经ikuuu-默认代理获取，首次下载须实机验证。不新增依赖、服务或核心升级。
 
-2026-12-14 目标设备参考为 v1.0.11 的历史日志，OpenClash 0.48.002、alpha-gbc76c13、OpenWrt 24.10.2、x86_64、内核 6.12.38，Fake-IP、规则模式、禁用 QUIC 开启、IPv6 代理和 DNS 关闭。v1.0.13 尚未在该设备验证。
+2026-12-14 实机日志显示 OpenClash 0.48.002、alpha-gbc76c13、OpenWrt 24.10.2、x86_64、内核 6.12.38，Fake-IP、规则模式、禁用 QUIC 开启、IPv6 代理和 IPv6 DNS 关闭。已确认本版测试通过，详见[环境记录](ENVIRONMENT.json)。
 
 [官方模块合并说明 §16.1、§16.2.2、§16.2.3](https://raw.githubusercontent.com/vernesong/OpenClash/dev/.github/skills/openclash-user-guide/16-overwrite-module-format.md) · [DNS 设置 §11.3](https://raw.githubusercontent.com/vernesong/OpenClash/dev/.github/skills/openclash-user-guide/11-overwrite-settings.md) · [日志 §13.2](https://raw.githubusercontent.com/vernesong/OpenClash/dev/.github/skills/openclash-user-guide/13-logs.md)

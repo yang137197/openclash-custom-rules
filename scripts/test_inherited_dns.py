@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 import re
 import unittest
@@ -19,6 +20,25 @@ class InheritedDnsContract(unittest.TestCase):
         cls.cloud_text = (DIRECTORY / CLOUD).read_text(encoding="utf-8")
         cls.cloud = load_module((DIRECTORY / CLOUD).relative_to(ROOT).as_posix(), cls.cloud_text)
         cls.local = load_module(LOCAL_PATH, cls.raw)
+
+    def test_published_pair_matches_accepted_artifacts(self):
+        def read_json(path):
+            return json.loads(path.read_text(encoding="utf-8"))
+
+        profile = read_json(ROOT / "profiles/catalog.json")["profiles"][PROFILE]
+        entry = profile["versions"][VERSION]
+        self.assertEqual(entry["status"], "stable")
+        self.assertIn(entry["versionDirectory"], profile["immutableVersionDirectories"])
+        evidence = read_json(DIRECTORY / "ENVIRONMENT.json")
+        result = read_json(DIRECTORY / "VALIDATION.json")
+        self.assertTrue(result["formalAcceptance"])
+        self.assertEqual(result["status"], entry["status"])
+        self.assertEqual(evidence["testedArtifact"]["commit"], result["acceptedCommit"])
+        self.assertEqual(evidence["testedArtifact"]["sha256"], result["artifacts"])
+        for name, key in ((CLOUD, "moduleSha256"), (LOCAL, "localTemplateSha256")):
+            digest = hashlib.sha256((DIRECTORY / name).read_bytes()).hexdigest()
+            self.assertEqual(digest, entry[key])
+            self.assertEqual(digest, result["artifacts"][name])
 
     def test_only_local_pair_can_inherit_node_policy(self):
         payload = validate_scope(self.cloud, self.local)

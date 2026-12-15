@@ -1,30 +1,34 @@
 # tiktok-router-loongproxy-jp-us
 
-**v1.0.9 stable**：用户于2026-12-04确认验收并授权发布；同日10:16:59调试日志及模块顺序截图已核对。四组原生自动策略，无独立控制器、服务安装或面板定制。
+**v1.0.13 stable**。用户确认本版测试通过，2026-12-15 授权发布。已核对 2026-12-14 21:56:02 调试日志及用户补充的模块顺序。五组原生策略，无独立控制器、服务安装或面板定制。
 
 ## 当前正式版
 
-- [v1.0.9 GitHub Release](https://github.com/yang137197/openclash-custom-rules/releases/tag/tiktok-router-loongproxy-jp-us-v1.0.9)
-- [v1.0.9 正式需求与验收范围](versions/v1.0.9/REQUIREMENTS.md)
-- [v1.0.9 设置、应用与完整回退](versions/v1.0.9/SETUP.md)
-- [v1.0.9 环境记录](versions/v1.0.9/ENVIRONMENT.json)
-- [v1.0.9 本地和实机验证](versions/v1.0.9/VALIDATION.md)
-- [v1.0.9 唯一本地占位模板](versions/v1.0.9/local-tiktok-proxy.conf)
-- [v1.0.9 固定完整云覆写](versions/v1.0.9/openclash-overwrite.conf)
+- [v1.0.13 GitHub Release](https://github.com/yang137197/openclash-custom-rules/releases/tag/tiktok-router-loongproxy-jp-us-v1.0.13)
+- [v1.0.13 正式需求与验收范围](versions/v1.0.13/REQUIREMENTS.md)
+- [v1.0.13 设置、应用与完整回退](versions/v1.0.13/SETUP.md)
+- [v1.0.13 环境记录](versions/v1.0.13/ENVIRONMENT.json)
+- [v1.0.13 本地和实机验证](versions/v1.0.13/VALIDATION.md)
+- [v1.0.13 唯一本地占位模板](versions/v1.0.13/local-tiktok-proxy.conf)
+- [v1.0.13 固定完整云覆写](versions/v1.0.13/openclash-overwrite.conf)
 
-v1.0.9 固定完整云覆写：
+v1.0.13 固定完整云覆写：
 
-https://raw.githubusercontent.com/yang137197/openclash-custom-rules/tiktok-router-loongproxy-jp-us-v1.0.9/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.9/openclash-overwrite.conf
+https://raw.githubusercontent.com/yang137197/openclash-custom-rules/tiktok-router-loongproxy-jp-us-v1.0.13/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.13/openclash-overwrite.conf
 
 ## 日常滚动订阅
 
 https://raw.githubusercontent.com/yang137197/openclash-custom-rules/main/profiles/tiktok-router-loongproxy-jp-us/overwrite/openclash-overwrite.conf
 
-云模块使用原main远程订阅，配对本地模块保存两个机场订阅及原Loongproxy美国ISP参数。已验收候选的云/本地模板与正式运行文件逐字节相同，只需把云订阅改回原main地址并更新、重启；不重填凭据。
+已测试 v1.0.13 的用户可保留已填写的配对本地模块，将云模块切回上述 main 地址，更新后重启 OpenClash。由 v1.0.9 或更早版本升级时，先按设置说明迁移本地模板，再一起启用。仅更新云模块无法继承专用 DNS。
+
+本地模块随完整 iKuuu 配置合并提取匹配节点入口的 TCP DNS。完整订阅建议每天 04:00 更新，提供商每小时独立刷新。仅刷新提供商不会重算 DNS。
 
 ## 业务边界
 
-TikTok首跳：仅iKuuu日本Z数字IEPL按订阅顺序fallback；Tiktok美国出口测速：固定本地TikTok-ISP-Local，socks5/udp:false/dialer-proxy: TikTok首跳；良心云-日本专线流媒体：日本专线与高速01–99编号顺序fallback；ikuuu-默认代理：iKuuu日本按订阅顺序fallback。四组/提供商60秒/5秒/204检测，GLOBAL不检测。
+TikTok首跳及 ikuuu-默认代理仅用 iKuuu 日本 Z 数字 IEPL。俄罗斯组仅用 iKuuu 俄罗斯节点。三组按各自订阅顺序回退。良心云-日本专线流媒体按专线、高速编号回退。Tiktok美国出口测速固定 TikTok-ISP-Local，经 TikTok首跳。五组及提供商每 60 秒检测，5 秒超时，期望 HTTP 204。GLOBAL 不定时检测。
+
+私网/局域网 DIRECT → .cn 直连 → TikTok 专用 ISP 及紧邻 REJECT → 俄罗斯 → 指定流媒体与下载走良心云 → Google 默认代理 → Manual-Direct → CN 域名/IP DIRECT → ikuuu-默认代理。俄罗斯和良心云分类均排除手动直连、CN 域名和已解析 CN IP。
 
 TikTok UDP进入核心时按保护规则REJECT，不因此更换美国ISP出口。Claude/AI和普通网页/API默认iKuuu，指定流媒体及下载走良心云。健康204不代表带宽或解锁，具体名单和限制见合同。
 
@@ -32,15 +36,9 @@ TikTok UDP进入核心时按保护规则REJECT，不因此更换美国ISP出口�
 
 ## 历史版本
 
-v1.0.13 / candidate · [自动继承 iKuuu 节点 DNS](versions/v1.0.13/REQUIREMENTS.md) · [完整云覆写](versions/v1.0.13/openclash-overwrite.conf) · [本地模板](versions/v1.0.13/local-tiktok-proxy.conf) · [操作与更新频率](versions/v1.0.13/SETUP.md) · [验证](versions/v1.0.13/VALIDATION.md) · [实机待验](versions/v1.0.13/ENVIRONMENT.json)。本地模块先读取节点映射，云模块再覆盖普通业务 DNS。正式滚动未变。
-
-v1.0.12 / candidate：[节点专用 DNS 需求](versions/v1.0.12/REQUIREMENTS.md)、[手动应用与回退](versions/v1.0.12/SETUP.md)、[本地占位模板](versions/v1.0.12/local-tiktok-proxy.conf)、[验证](versions/v1.0.12/VALIDATION.md)、[待验环境](versions/v1.0.12/ENVIRONMENT.json)。仅在本地填写订阅指定的节点域名后缀和 TCP DNS。需配对使用本版云模块，不改路由和检测参数。
-
-v1.0.11 / candidate：[.cn直连需求](versions/v1.0.11/REQUIREMENTS.md)、[手动应用与回退](versions/v1.0.11/SETUP.md)、[验证](versions/v1.0.11/VALIDATION.md)、[待验环境](versions/v1.0.11/ENVIRONMENT.json)。在v1.0.10上仅增加.cn后缀直连，保留其他分流和TikTok链；同步main当前手动清单，不更新正式滚动。
-
-v1.0.10 / candidate：[俄罗斯分流需求](versions/v1.0.10/REQUIREMENTS.md)、[手动应用与回退](versions/v1.0.10/SETUP.md)、[规则来源](versions/v1.0.10/RULE_SOURCES.json)、[验证](versions/v1.0.10/VALIDATION.md)、[待验环境](versions/v1.0.10/ENVIRONMENT.json)。新增iKuuu俄罗斯顺序fallback，现有本地模板不变，正式滚动仍v1.0.9。
-
-v1.0.8：原生双订阅正式版，两个iKuuu组为最低延迟url-test；本版v1.0.9明确改为顺序故障回退，恢复回切，不统计近期稳定性。旧快照保留。
+- [v1.0.12](versions/v1.0.12/REQUIREMENTS.md) 为静态 DNS 候选，[v1.0.11](versions/v1.0.11/REQUIREMENTS.md) 为 .cn 直连候选，[v1.0.10](versions/v1.0.10/REQUIREMENTS.md) 为俄罗斯分流候选。三版均保留开发记录，未单独发布。
+- [v1.0.9](versions/v1.0.9/SETUP.md) 为上一正式版，iKuuu 日本组采用顺序故障回退。
+- v1.0.8 为双订阅正式版，两个 iKuuu 组使用 url-test。
 
 v1.0.7：自动化手动直连生成和滚动同步，用户于2026-10-28验收。v1.0.6及更早发布快照保留。原方案早期Claude经ISP、默认美国和手选首跳要求由v1.0.8明确重构替代，旧合同不改写。
 

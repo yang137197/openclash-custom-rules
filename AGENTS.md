@@ -28,24 +28,25 @@
 
 ## 当前事实与授权
 
-- 当前正式方案：`tiktok-router-loongproxy-jp-us v1.0.9`，stable，需求D1–D13及F1–F4。用户于2026-12-04确认验收并授权发布；同日10:16:59调试日志和模块顺序截图已核对。OpenClash0.48.002、alpha-gbc76c13、OpenWrt24.10.2/x86_64、N6005/4C4T、内核6.12.38；证据边界见本版ENVIRONMENT.json。
-- 沿同一方案从v1.0.8迭代，云与本地模板和用户测试的2c2d856固定提交逐字节相同。不另起profile或v1.0.0，已发布旧版本、标签、Release保持不可变。
-- 四个显式组：TikTok首跳、Tiktok美国出口测速、良心云-日本专线流媒体、ikuuu-默认代理；GLOBAL保留手动且不定时检测。不使用独立控制器、不安装服务、不定制面板。
+- 当前正式方案：`tiktok-router-loongproxy-jp-us v1.0.13`，stable，需求 A1–A6。用户确认本版测试通过，2026-12-15 授权发布。已核对 2026-12-14 21:56:02 调试日志及用户补充的模块顺序。OpenClash 0.48.002、alpha-gbc76c13、OpenWrt 24.10.2、x86_64 QEMU 2C2T、内核 6.12.38。详见本版 ENVIRONMENT.json。
+- 正式模块与候选提交 `0cbc423ee9f81021a6972aae4970f4d07427bae2` 逐字节一致。云模块保留原 candidate 注释。以标签、目录和哈希确认正式状态。已发布版本、标签、Release 保持不可变。
+- 五个显式组为 TikTok首跳、Tiktok美国出口测速、良心云-日本专线流媒体、ikuuu-默认代理和俄罗斯。GLOBAL 保留手动且不定时检测。不使用独立控制器、不安装服务、不定制面板。
+- 俄罗斯组仅使用 dual-ikuuu 的俄罗斯节点，按过滤后的订阅顺序故障回退，恢复回切。本地模块随完整 iKuuu 配置合并提取匹配节点入口的 TCP DNS。完整订阅建议每天 04:00 更新，提供商每小时独立刷新。仅刷新提供商不会重算 DNS。
 - TikTok首跳和默认代理仅使用dual-ikuuu的日本Z数字IEPL，单层fallback沿过滤后的提供商顺序选择首个可用节点；不按延迟竞争，前序恢复后回切，不统计近期稳定性或保证最低延迟。订阅重排可能改变两组优先级。
 - TikTok固定原Loongproxy美国SOCKS5出口，TikTok-ISP-Local保留udp:false和dialer-proxy: TikTok首跳，不回退其他出口或DIRECT。良心云仅用dual-liangxinyun日本专线流媒体/高速CUCM，专线01–99在前、高速01–99在后，单层顺序fallback，不跨订阅兜底。
-- 四组及提供商60秒/5000毫秒/204、lazy:false检测。健康检测不证明带宽、解锁或播放；业务通过来自用户验收，日志采样没有TikTok流量，不能将其说成独立播放证明。故障/恢复仍可能引起切换，已有连接不保证无缝迁移。
+- 五组及提供商60秒/5000毫秒/204、lazy:false检测。健康检测不证明带宽、解锁或播放；业务通过来自用户验收，日志采样没有TikTok流量，不能将其说成独立播放证明。故障/恢复仍可能引起切换，已有连接不保证无缝迁移。
 - 手动直连唯一源rules/manual-direct.yaml可任意维护，不固定条数、清单或源哈希；发布和流程A/B仍同步原main滚动入口。原始日志、截图和私有凭据不入仓。
 
 ## 行为边界
 
-1. 私网/局域网DIRECT → TikTok专用ISP及紧邻REJECT → 指定流媒体/下载良心云（排除手动直连、CN域名及已解析CN IP）→ Google默认代理 → Manual-Direct → CN域名/IP DIRECT → iKuuu默认MATCH。Claude/AI和普通GitHub网页/API走默认；仅明确专用下载域名改走良心云。
+1. 私网/局域网 DIRECT → .cn 直连 → TikTok 专用 ISP 及紧邻 REJECT → 俄罗斯 → 指定流媒体与下载走良心云 → Google 默认代理 → Manual-Direct → CN 域名/IP DIRECT → ikuuu-默认代理。俄罗斯和良心云分类均排除手动直连、CN 域名和已解析 CN IP。Claude/AI 和普通 GitHub 网页/API 走默认代理，明确列出的专用下载域名走良心云。
 2. 两机场用命名提供商隔离并加IK:/LXY:前缀；不通过include-all混选。TikTok-ISP-Local只在固定美国出口组引用。TikTok UDP进入核心时命中REJECT是保留的保护行为，不据此单独判断TCP或播放故障。
 3. rules/manual-direct.yaml是手动规则唯一可编辑源；不固定域名清单、数量或源哈希，保留语法、格式与源到滚动模块逐项同序校验，重复项保留。已发布固定快照不随日常源数据更新。
 4. 手动源提交main后，先确认同步工作流及生成提交成功，再在路由器更新同一滚动云模块并重启；只reload防火墙不会重新合并模块。
 5. 单个配置只启用一套完整云覆写及配对本地模块，云在本地上方。完整云模块用远程订阅；本地模块保存两个订阅与ISP参数。默认只含 [YAML]。按用户 2026-12-14 授权，只有 v1.0.13 配对本地模板可额外使用一段 [Overwrite]，只允许经逐字校验的 iKuuu 节点 DNS 继承操作。云模块仍只含 [YAML]。任何模块均不写插件 UCI 或自动改开关。
 6. 真实订阅URL、代理地址/账号/密码和面板密钥只存用户本地，不入Git/GitHub。公共仓库和Release只提供占位模板；唯一附件为.conf，字段填写和明确虚构示例写在Release正文。
-7. 运行模式、DNS、QUIC、IPv6/TUN及规则策略变更须明确授权和候选验证。本轮禁用QUIC启用；IPv6代理启用/Mix混合与原建议关闭存在偏差，核心与DNS ipv6仍false、TUN system启用，均只记录实际状态，本次不改开关。
-8. 当前 `v1.0.9` 为正式稳定版本，目录、标签、Release不可改写；后续同方案候选必须高于已记录最高版本。需求、设置、实机记录和验证详见本版合同及ENVIRONMENT.json。
+7. 运行模式、DNS、QUIC、IPv6/TUN 及规则策略变更须明确授权和候选验证。本版验收时禁用 QUIC 开启，IPv6 代理、IPv6 DNS 和 IPv6 区域绕过关闭。此处只记录实测，不修改开关。
+8. 当前 `v1.0.13` 为正式稳定版本，目录、标签、Release 不可改写。后续同方案候选必须高于已记录最高版本。需求、设置、实机记录和验证详见本版合同及 ENVIRONMENT.json。
 
 ## 每次变更
 

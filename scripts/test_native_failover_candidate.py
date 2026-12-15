@@ -27,8 +27,13 @@ class NativeFailoverTests(unittest.TestCase):
             self.assertEqual(rolling["proxy-groups!"][0]["type"], "url-test")
         else:
             self.assertEqual(entry["status"], "stable")
-            self.assertEqual(profile["currentVersion"], VERSION)
-            validate_scope(rolling, self.local)
+            self.assertIn(entry["versionDirectory"], profile["immutableVersionDirectories"])
+            if profile["currentVersion"] == VERSION:
+                validate_scope(rolling, self.local)
+            else:
+                self.assertGreater(tuple(map(int, profile["currentVersion"].split("."))),
+                                   tuple(map(int, VERSION.split("."))))
+                validate_scope(self.cloud, self.local)
 
     def test_latency_selection_and_other_runtime_changes_are_rejected(self):
         for index in (0, 2, 3):

@@ -1,9 +1,9 @@
 {
   "profileId": "tiktok-router-loongproxy-jp-us",
   "version": "1.0.13",
-  "checkedAt": "2026-12-14",
-  "status": "candidate",
-  "formalAcceptance": false,
+  "checkedAt": "2026-12-15",
+  "status": "stable",
+  "formalAcceptance": true,
   "routerAccess": false,
   "native": {
     "profileId": "tiktok-router-loongproxy-jp-us",
@@ -122,7 +122,7 @@
   },
   "unitTests": {
     "passed": true,
-    "caseCount": 82
+    "caseCount": 83
   },
   "artifacts": {
     "openclash-overwrite.conf": "039ce92c9269818c04a3bac669fd2e5bcf14cf39745f9255573e11c89bdb5ff7",
@@ -138,10 +138,11 @@
     "completeRemergeHandlesNewSuffix": true,
     "ordinaryPolicyAloneSufficient": false
   },
-  "pending": [
-    "On-device module loading and matching DNS queries",
-    "Scheduled full subscription refresh",
-    "Business and failover checks",
-    "Paired rollback, redacted log, module order and user acceptance"
+  "acceptedCommit": "0cbc423ee9f81021a6972aae4970f4d07427bae2",
+  "environment": "ENVIRONMENT.json",
+  "acceptanceBasis": "User-confirmed device test and module order, redacted debug log, release authorization. The native report covers local fixtures only.",
+  "notIndependentlyVerified": [
+    "Scheduled full subscription execution and live DNS rotation",
+    "TikTok playback, Russian services and paired rollback on the device"
   ]
 }
