@@ -7,8 +7,7 @@ from build_dual_subscription import (DIRECTORY, ROOT, PROFILE, VERSION, FIRST, E
                                      IK_FILTER, LXY_FILTER, LXY_MEMBER_FILTER, TEST_URL)
 from strict_yaml import load_yaml
 from dual_subscription_contract import validate
-
-
+import validate_repository as validator
 
 
 class DualSubscriptionTests(unittest.TestCase):
@@ -25,19 +24,17 @@ class DualSubscriptionTests(unittest.TestCase):
         profile = json.loads((ROOT / "profiles/catalog.json").read_text(encoding="utf-8"))["profiles"][PROFILE]
         current = profile["versions"][profile["currentVersion"]]
         fixed = load_yaml((ROOT / current["modulePath"]).read_text(encoding="utf-8"), module=True)
-        local = load_yaml((ROOT / current["localModuleTemplatePath"]).read_text(encoding="utf-8"), module=True)
+        local_path = current["localModuleTemplatePath"]
+        local = validator.load_module(local_path, validator.read(local_path))
         rolling = load_yaml((ROOT / profile["latestModulePath"]).read_text(encoding="utf-8"), module=True)
         expected = copy.deepcopy(fixed)
         expected["rule-providers"]["Manual-Direct"]["payload"] = source
         self.assertEqual(rolling, expected)
-        if current.get("selectionPolicy") == "ordered-fallback":
-            from build_native_failover import validate_scope
-            validate_scope(rolling, local)
-        else:
-            validate(rolling, local, source)
+        validator.validate_native_stable(PROFILE, profile, {
+            current["modulePath"]: fixed, local_path: local, profile["latestModulePath"]: rolling,
+        })
 
     def test_candidate_extends_existing_version_line_and_keeps_stable_rolling(self):
-        import validate_repository as validator
         catalog = json.loads((ROOT / "profiles/catalog.json").read_text(encoding="utf-8"))
         self.assertEqual(set(catalog["profiles"]), {PROFILE})
         profile = catalog["profiles"][PROFILE]
@@ -71,12 +68,12 @@ class DualSubscriptionTests(unittest.TestCase):
             replace_provider(text, [])
 
     def test_native_stable_validator_rejects_non_direct_rolling_changes(self):
-        import validate_repository as validator
         catalog = json.loads((ROOT / "profiles/catalog.json").read_text(encoding="utf-8"))
         profile = catalog["profiles"][PROFILE]
         entry = profile["versions"][profile["currentVersion"]]
         fixed = load_yaml(validator.read(entry["modulePath"]), module=True)
-        local = load_yaml(validator.read(entry["localModuleTemplatePath"]), module=True)
+        local_path = entry["localModuleTemplatePath"]
+        local = validator.load_module(local_path, validator.read(local_path))
         modules = {entry["modulePath"]: fixed, entry["localModuleTemplatePath"]: local,
                    profile["latestModulePath"]: copy.deepcopy(fixed)}
         modules[profile["latestModulePath"]]["dns"]["prefer-h3"] = True

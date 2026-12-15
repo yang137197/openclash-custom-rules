@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tiktok-router-loongproxy-jp-us",
+  "version": "1.0.10",
+  "status": "pending",
+  "behaviorChanged": true,
+  "environment": {
+    "openclashVersion": "unknown",
+    "openclashBuild": "unknown",
+    "mihomoVersion": "unknown",
+    "mihomoBuild": "unknown",
+    "openwrtVersion": "unknown",
+    "deviceArchitecture": "unknown",
+    "deviceModel": "unknown"
+  },
+  "runtimeConfiguration": {
+    "activeConfigLabel": "unknown",
+    "enabledModulesInOrder": [],
+    "settingsBaseline": "unknown",
+    "settingsDeviations": []
+  },
+  "evidence": {
+    "source": "none",
+    "capturedAt": null,
+    "rawDebugLogCommitted": false,
+    "runtimeAcceptance": "not-run",
+    "userConfirmed": false,
+    "summary": "v1.0.10新增俄罗斯分流，尚无本候选实机日志或用户业务/回退验收；v1.0.9环境仅作目标参考，不复用旧验收。"
+  },
+  "reusedFromVersion": null,
+  "setupDocument": "SETUP.md",
+  "targetReference": {
+    "version": "1.0.9",
+    "environmentPath": "../v1.0.9/ENVIRONMENT.json",
+    "purpose": "target reference only; candidate runtime remains unverified"
+  }
+}

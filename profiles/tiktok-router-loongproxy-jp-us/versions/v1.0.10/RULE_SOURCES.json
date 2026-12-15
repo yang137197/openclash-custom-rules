@@ -1,0 +1,63 @@
+{
+  "repository": "MetaCubeX/meta-rules-dat",
+  "snapshotCommit": "153578760b18c9f01ad2e60ec98c59534c88c98e",
+  "checkedAt": "2026-12-04",
+  "files": {
+    "list": {
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/153578760b18c9f01ad2e60ec98c59534c88c98e/geo/geosite/category-ru.list",
+      "sha256": "62dc9bbd3ecba6bb62f82d8ffc84120bb661a9f8e308af96403cf4e7f889a3d2",
+      "size": 19212
+    },
+    "mrs": {
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/153578760b18c9f01ad2e60ec98c59534c88c98e/geo/geosite/category-ru.mrs",
+      "sha256": "8959489799921c38455e2e44034ab7c74f44be84c2158280058a8be6668660a4",
+      "size": 9513
+    }
+  },
+  "entryCount": 1185,
+  "coverageExamples": {
+    "www.ozon.ru": true,
+    "seller.ozon.com": true,
+    "cdn.ozonusercontent.com": true,
+    "vk.com": true,
+    "api.vk.com": true,
+    "sun9.userapi.com": true,
+    "yandex.com": true,
+    "mail.ru": true,
+    "wildberries.ru": true,
+    "avito.ru": true,
+    "gosuslugi.ru": true,
+    "rutube.ru": true,
+    "example.xn--p1ai": true,
+    "example.su": true,
+    "t.me": false,
+    "telegram.org": false,
+    "youtube.com": false,
+    "github.com": false,
+    "cloudflare.com": false
+  },
+  "runtimeProvider": {
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ru.mrs",
+    "updateIntervalSeconds": 86400,
+    "downloadProxy": "ikuuu-默认代理",
+    "mutableUpstream": true
+  },
+  "iana": [
+    "https://www.iana.org/domains/root/db/ru.html",
+    "https://www.iana.org/domains/root/db/xn--p1ai.html",
+    "https://www.iana.org/domains/root/db/su.html"
+  ],
+  "coverageLimit": "Upstream service classification, not legal ownership or exhaustive coverage; shared global CDNs and Russian-language use alone do not qualify. Recorded counts describe this snapshot only.",
+  "inlineCriticalDomains": [
+    "+.ru",
+    "+.xn--p1ai",
+    "+.ozon.com",
+    "+.vk.com",
+    "+.userapi.com",
+    "+.ozonusercontent.com"
+  ],
+  "sourceRepository": "v2fly/domain-list-community",
+  "sourceCommit": "dbc72aba07463d0fa61f5767079969983d7cd80f",
+  "sourceUrl": "https://github.com/v2fly/domain-list-community/blob/dbc72aba07463d0fa61f5767079969983d7cd80f/data/category-ru",
+  "sourceRelationship": "Source snapshot inspected separately from compiled snapshot; no claim that both commits were built in the same transaction."
+}

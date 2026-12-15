@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tiktok-router-loongproxy-jp-us",
+  "version": "1.0.13",
+  "status": "verified",
+  "behaviorChanged": true,
+  "environment": {
+    "openclashVersion": "0.48.002",
+    "openclashBuild": "日志未单列构建号，仅标明插件 0.48.002",
+    "mihomoVersion": "alpha",
+    "mihomoBuild": "gbc76c13",
+    "openwrtVersion": "OpenWrt 24.10.2 r7492-3fda82b52, kernel 6.12.38",
+    "deviceArchitecture": "x86_64",
+    "deviceModel": "QEMU Standard PC (i440FX + PIIX), 2C2T"
+  },
+  "runtimeConfiguration": {
+    "activeConfigLabel": "ikuuu",
+    "enabledModulesInOrder": [
+      "完整云覆写（启用）",
+      "配对本地模块（启用）"
+    ],
+    "settingsBaseline": "matched-setup",
+    "settingsDeviations": []
+  },
+  "evidence": {
+    "source": "debug-log",
+    "capturedAt": "2026-12-14",
+    "rawDebugLogCommitted": false,
+    "runtimeAcceptance": "passed",
+    "userConfirmed": true,
+    "summary": "用户确认本版本测试通过，2026-12-15 授权发布。12 月 14 日 21:56:02 调试日志的模块设置段为空。用户补充确认从上到下为内置模块、完整云覆写、配对本地模块，仅启用云和本地两项。可核对设置符合 SETUP 基线。原始日志、地址和认证信息不入仓。"
+  },
+  "reusedFromVersion": null,
+  "setupDocument": "SETUP.md",
+  "testedArtifact": {
+    "commit": "0cbc423ee9f81021a6972aae4970f4d07427bae2",
+    "sha256": {
+      "openclash-overwrite.conf": "039ce92c9269818c04a3bac669fd2e5bcf14cf39745f9255573e11c89bdb5ff7",
+      "local-tiktok-proxy.conf": "7f7a52ea93681105f911bb465ca35b98c4534efb0f60aaf4a427cab1212e370b"
+    }
+  },
+  "observations": [
+    "Fake-IP、规则模式、Dnsmasq 转发、自定义 DNS、路由本机代理及禁用 QUIC 开启。IPv6 代理、IPv6 DNS 和 IPv6 区域绕过关闭。本次发布不调整开关。",
+    "运行配置含一条节点后缀 TCP DNS 策略和两个通用节点解析器。完整订阅每天 04:00 的计划已配置。未观察到真实 DNS 轮换或计划任务的实际执行。",
+    "五组与规则提供商和本版一致。日志采样包含默认代理、良心云和直连。未单独取证 TikTok 播放、俄罗斯业务或成对回退。"
+  ]
+}

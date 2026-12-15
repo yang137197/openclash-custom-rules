@@ -17,7 +17,7 @@ class JapanFirstProfileTests(unittest.TestCase):
         modules = {}
         for path in (validator.ROOT / "profiles" / validator.JP).rglob("*.conf*"):
             relative = path.relative_to(validator.ROOT).as_posix()
-            modules[relative] = load_yaml(validator.read(relative), module=True)
+            modules[relative] = validator.load_module(relative, validator.read(relative))
         with contextlib.redirect_stdout(io.StringIO()):
             validator.validate_stable(validator.JP, profile, modules, manual)
 

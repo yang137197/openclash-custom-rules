@@ -5,6 +5,7 @@ import hashlib
 import platform
 import urllib.request
 from pathlib import Path
+from build_russia_routing import RU_FIXTURE_URL, RU_FIXTURE_SHA
 
 CORE_URL = "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-linux-amd64-compatible-v1.19.34.gz"
 CORE_SHA = "2763f5b414527f7baf6dc57e3f82f3ab561eedf34bfd7c2f2cde1f7e592efe06"
@@ -32,4 +33,5 @@ if __name__ == "__main__":
     core.write_bytes(gzip.decompress(download(CORE_URL, CORE_SHA)))
     core.chmod(0o700)
     (args.directory / "YAML.rb").write_bytes(download(YAML_URL, YAML_SHA))
-    print("Pinned native core and official OpenClash merge library verified")
+    (args.directory / "category-ru.mrs").write_bytes(download(RU_FIXTURE_URL, RU_FIXTURE_SHA))
+    print("Pinned native core, official OpenClash merge library and Russia rules verified")
