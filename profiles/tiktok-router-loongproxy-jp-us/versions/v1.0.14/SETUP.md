@@ -5,7 +5,12 @@ tiktok-router-loongproxy-jp-us · candidate · 2026-12-17。仅在升级到本�
 ## 首次从 v1.0.13 升级
 
 1. 在路由器本地备份现有云模块的地址与内容、已填本地模块、启用状态、配置路径和顺序。保管好原第二订阅地址。不要上传本地模块或分享订阅令牌。
-2. [完整云覆写文件](openclash-overwrite.conf)目前仅供本地验证。实机测试需先有路由器可访问的远程模块地址。只托管这个文件，核对下载内容 SHA-256 为 `34c4fa224c939b7011d58267eb0191cb6ccdb598d47282beb4865e0072a83350`。本地磁盘路径和 GitHub 文件展示页都不能直接用作订阅地址。
+2. 复制下方[固定云覆写订阅地址](https://raw.githubusercontent.com/yang137197/openclash-custom-rules/580622ae99651409d1a6ce83b2fd385921da0712/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.14/openclash-overwrite.conf)。它锁定已通过本地验证的提交 `580622a`，不跟随分支变更。[完整云覆写文件](openclash-overwrite.conf)的 SHA-256 为 `34c4fa224c939b7011d58267eb0191cb6ccdb598d47282beb4865e0072a83350`。
+
+   ```text
+   https://raw.githubusercontent.com/yang137197/openclash-custom-rules/580622ae99651409d1a6ce83b2fd385921da0712/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.14/openclash-overwrite.conf
+   ```
+
 3. 在「服务 → OpenClash → 运行状态 → 覆写模块」将原完整云模块切到本候选的远程地址，更新内容。继续使用原来已填好的 [v1.0.13 配对本地模块](../v1.0.13/local-tiktok-proxy.conf)，不要用空模板覆盖。顺序从上至下为内置、完整云覆写、配对本地模块，仅启用后两项且匹配同一配置。保持 iKuuu 完整主配置和原 ISP。
 4. 保存并重启 OpenClash，现有连接会中断。先核对「流媒体与下载」组出现 `MEDIA: ` 节点。若仍显示旧组名，先检查云模块内容、路径及顺序，暂缓更换订阅。首次升级也会将原第二订阅中的非日本节点纳入检测。
 
