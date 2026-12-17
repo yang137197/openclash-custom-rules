@@ -8,6 +8,12 @@
 |---|---|---|---|---|---|
 | [tiktok-router-loongproxy-jp-us](profiles/tiktok-router-loongproxy-jp-us/README.md) | iKuuu日本顺序首跳/默认代理、Loongproxy美国TikTok出口、良心云日本顺序流媒体、俄罗斯分流、.cn 及手动直连 | v1.0.13 | [Release](https://github.com/yang137197/openclash-custom-rules/releases/tag/tiktok-router-loongproxy-jp-us-v1.0.13) | [v1.0.13 YAML](https://raw.githubusercontent.com/yang137197/openclash-custom-rules/tiktok-router-loongproxy-jp-us-v1.0.13/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.13/openclash-overwrite.conf) | [设置与回退](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.13/SETUP.md) |
 
+## 开发候选
+
+候选版 **v1.0.14** 支持只换本地第二订阅 URL，全量纳入流媒体与下载节点。复用 v1.0.13 本地模块。已完成本地验证，待实机验收，正式滚动入口保持原版。
+
+[需求](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.14/REQUIREMENTS.md) · [换源与回退](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.14/SETUP.md) · [云模块文件](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.14/openclash-overwrite.conf) · [验证记录](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.14/VALIDATION.md)
+
 ## 日常滚动覆写订阅
 
 [需求 A1–A6](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.13/REQUIREMENTS.md) · [配对升级与回退](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.13/SETUP.md) · [验收记录](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.13/VALIDATION.md)

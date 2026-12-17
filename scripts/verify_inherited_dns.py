@@ -29,7 +29,7 @@ def merge(ruby, lib, home, base, local, cloud_path):
     return load_yaml(runtime.read_text(encoding="utf-8"))
 
 
-def verify(args, home, base, local, cloud_path, policy, check, official_merge):
+def verify(args, home, base, local, cloud_path, policy, check, official_merge, *, replaceable=False):
     ordinary = "nameserver-policy"
     suffix, url = next(iter(policy.items()))
     host = "jp.entry." + suffix[2:]
@@ -63,7 +63,17 @@ def verify(args, home, base, local, cloud_path, policy, check, official_merge):
     reference = official_merge(args.ruby, args.official_yaml, base_path, [pair, BASE / CLOUD],
                                home / "prior.yaml")
     reference["rule-providers"]["Manual-Direct"]["payload"] = result["rule-providers"]["Manual-Direct"]["payload"]
-    check("complete-config-matches-v1012-at-identical-payload", reference == result)
+    if replaceable:
+        import build_media_provider as media
+        provider = reference["proxy-providers"][media.PROVIDER]
+        provider.pop("path")
+        provider.pop("filter")
+        provider["override"]["additional-prefix"] = media.PREFIX
+        media.adapt_media_group(next(g for g in reference["proxy-groups"] if g["name"] == media.MEDIA))
+        reference["rules"] = media.retarget_rules(reference["rules"])
+        check("official-merge-changes-only-media-provider-group-and-targets", reference == result)
+    else:
+        check("complete-config-matches-v1012-at-identical-payload", reference == result)
 
     new_url = next(iter(changed.values()))
     cases = [

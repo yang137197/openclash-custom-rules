@@ -34,6 +34,12 @@ TikTok UDP进入核心时按保护规则REJECT，不因此更换美国ISP出口�
 
 手动直连唯一源仍为rules/manual-direct.yaml，不锁定域名清单、数量或源哈希；工作流生成同一滚动模块和哈希。先确认同步成功，再更新并重启。已发布版本不随日常源修改。
 
+## 开发候选
+
+候选版 **v1.0.14** 支持只换本地第二订阅 URL，全量纳入流媒体与下载节点。复用 v1.0.13 本地模块。已完成本地验证，待实机验收，正式滚动入口保持原版。
+
+[需求](versions/v1.0.14/REQUIREMENTS.md) · [换源与回退](versions/v1.0.14/SETUP.md) · [云模块文件](versions/v1.0.14/openclash-overwrite.conf) · [验证记录](versions/v1.0.14/VALIDATION.md)
+
 ## 历史版本
 
 - [v1.0.12](versions/v1.0.12/REQUIREMENTS.md) 为静态 DNS 候选，[v1.0.11](versions/v1.0.11/REQUIREMENTS.md) 为 .cn 直连候选，[v1.0.10](versions/v1.0.10/REQUIREMENTS.md) 为俄罗斯分流候选。三版均保留开发记录，未单独发布。

@@ -26,6 +26,7 @@ from build_cn_direct import CN_RULE
 from build_ikuuu_dns import NODE_POLICY, PLACEHOLDERS
 import build_inherited_dns as inherited_dns
 import verify_inherited_dns
+import build_media_provider as media
 
 URLLIB = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -243,13 +244,19 @@ def main():
             cloud_path = (ROOT / current_profile["latestModulePath"] if current_profile["currentVersion"] == version
                           else version_directory / "openclash-overwrite.conf")
             cloud = load_yaml(cloud_path.read_text(encoding="utf-8"), module=True)
-            local_text = (version_directory / "local-tiktok-proxy.conf").read_text(encoding="utf-8")
-            policy_type = current_profile["versions"][version].get("nodeDnsPolicy")
-            inherit = version == inherited_dns.VERSION
+            entry = current_profile["versions"][version]
+            replaceable = version == media.VERSION
+            media_name = media.GROUP if replaceable else MEDIA
+            local_text = (ROOT / entry["localModuleTemplatePath"]).read_text(encoding="utf-8")
+            policy_type = entry.get("nodeDnsPolicy")
+            inherit = replaceable or version == inherited_dns.VERSION
             private_dns = inherit or policy_type == "router-local-ikuuu"
             if inherit:
                 local = inherited_dns.load_local(local_text)
-                inherited_dns.validate_scope(cloud, local)
+                if replaceable:
+                    media.validate_scope(cloud, local)
+                else:
+                    inherited_dns.validate_scope(cloud, local)
                 check("only-approved-local-dns-action", policy_type == inherited_dns.POLICY)
             else:
                 local = load_yaml(local_text, module=True)
@@ -281,7 +288,7 @@ def main():
                 pd["url"] = "http://127.0.0.1:1/local-fixture-only"
             if inherit:
                 merged = verify_inherited_dns.verify(args, home, base, local, cloud_path,
-                                                     node_policy, check, official_merge)
+                                                     node_policy, check, official_merge, replaceable=replaceable)
             else:
                 local_path.write_text("[YAML]\n" + yaml.safe_dump(local, allow_unicode=True, sort_keys=False), encoding="utf-8")
                 merged = official_merge(args.ruby, args.official_yaml, base_path,
@@ -421,7 +428,10 @@ def main():
                 return api("/proxies/" + urllib.parse.quote(name, safe=""))
             check("native-core-starts", wait_for(lambda: "proxies" in api("/proxies")))
             expected = [f"LXY: 🇯🇵日本专线{n:02d}|BGP|流媒体" for n in range(1, 6)] + [f"LXY: 🇯🇵日本高速{n:02d}|BGP|CUCM" for n in range(1, 7)]
-            check("subscription-shuffle-and-added-numbers-preserve-priority", group(MEDIA)["all"] == expected)
+            if replaceable:
+                expected = [media.PREFIX + n.removeprefix("LXY: ") for n in expected]
+                expected += [media.PREFIX + node["name"] for node in lxy_nodes[-3:]]
+            check("subscription-shuffle-and-added-numbers-preserve-priority", group(media_name)["all"] == expected)
             check("supplier-isolation-and-new-ikuuu-Z12-in-both-groups", group(FIRST)["all"] == group(DEFAULT)["all"] and len(group(FIRST)["all"]) == 12 and all("日本Z" in n for n in group(FIRST)["all"]))
             check("isp-group-only-fixed-local-exit", group(EXIT)["all"] == ["TikTok-ISP-Local"])
             if russia_enabled:
@@ -439,19 +449,19 @@ def main():
                     raise AssertionError("provider health refresh produced no new history")
                 time.sleep(.2)
             refresh()
-            check("all-healthy-uses-A-not-latency-ranking", group(MEDIA)["now"] == expected[0])
+            check("all-healthy-uses-A-not-latency-ranking", group(media_name)["now"] == expected[0])
             a.alive = False
             refresh()
-            check("A-failed-uses-B", wait_for(lambda: group(MEDIA)["now"] == expected[1], 8))
+            check("A-failed-uses-B", wait_for(lambda: group(media_name)["now"] == expected[1], 8))
             b.alive = False
             refresh()
-            check("all-dedicated-failed-uses-first-highspeed", group(MEDIA)["now"] == expected[5])
+            check("all-dedicated-failed-uses-first-highspeed", group(media_name)["now"] == expected[5])
             b.alive = True
             refresh()
-            check("B-recovers-preempts-highspeed", group(MEDIA)["now"] == expected[1])
+            check("B-recovers-preempts-highspeed", group(media_name)["now"] == expected[1])
             a.alive = True
             refresh()
-            check("A-recovers-preempts-B", group(MEDIA)["now"] == expected[0])
+            check("A-recovers-preempts-B", group(media_name)["now"] == expected[0])
             fast_name = "IK: 🇯🇵 日本Z12 | IEPL"
             if ordered_ikuuu:
                 first_name = "IK: 🇯🇵 日本Z01 | IEPL"
