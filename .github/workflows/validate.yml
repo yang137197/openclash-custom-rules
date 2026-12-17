@@ -42,6 +42,8 @@ jobs:
           python3 scripts/verify_dual_subscription_native.py --version 1.0.13 --core "$RUNNER_TEMP/dual-jp-tools/mihomo" --ruby ruby --official-yaml "$RUNNER_TEMP/dual-jp-tools/YAML.rb" --russia-rules "$RUNNER_TEMP/dual-jp-tools/category-ru.mrs" --report "$RUNNER_TEMP/dual-jp-inherited-dns-report.json"
           python3 scripts/verify_dual_subscription_native.py --version 1.0.14 --core "$RUNNER_TEMP/dual-jp-tools/mihomo" --ruby ruby --official-yaml "$RUNNER_TEMP/dual-jp-tools/YAML.rb" --russia-rules "$RUNNER_TEMP/dual-jp-tools/category-ru.mrs" --report "$RUNNER_TEMP/dual-jp-media-report.json"
           python3 scripts/verify_media_switch.py --core "$RUNNER_TEMP/dual-jp-tools/mihomo" --ruby ruby --official-yaml "$RUNNER_TEMP/dual-jp-tools/YAML.rb" --report "$RUNNER_TEMP/dual-jp-media-switch-report.json"
+          python3 scripts/verify_dual_subscription_native.py --version 1.0.15 --core "$RUNNER_TEMP/dual-jp-tools/mihomo" --ruby ruby --official-yaml "$RUNNER_TEMP/dual-jp-tools/YAML.rb" --russia-rules "$RUNNER_TEMP/dual-jp-tools/category-ru.mrs" --report "$RUNNER_TEMP/dual-jp-flybit-report.json"
+          python3 scripts/verify_media_switch.py --version 1.0.15 --core "$RUNNER_TEMP/dual-jp-tools/mihomo" --ruby ruby --official-yaml "$RUNNER_TEMP/dual-jp-tools/YAML.rb" --report "$RUNNER_TEMP/dual-jp-flybit-switch-report.json"
       - uses: actions/upload-artifact@v4
         with:
           name: dual-jp-native-validation

@@ -20,8 +20,8 @@ def adapt_media_group(group):
     group["filter"] += "`.*"
 
 
-def retarget_rules(rules):
-    return [rule.removesuffix("," + MEDIA) + "," + GROUP if rule.endswith("," + MEDIA)
+def retarget_rules(rules, target=GROUP):
+    return [rule.removesuffix("," + MEDIA) + "," + target if rule.endswith("," + MEDIA)
             else rule for rule in rules]
 
 
@@ -29,7 +29,7 @@ def original_media_group(cloud):
     return next(g for g in cloud["proxy-groups!"] if g["name"] == MEDIA)
 
 
-def candidate_modules(payload):
+def candidate_modules(payload, *, adapt=adapt_media_group, prefix=PREFIX):
     cloud = load_yaml((BASE / CLOUD).read_text(encoding="utf-8"), module=True)
     local = load_local((BASE / LOCAL).read_text(encoding="utf-8"))
     validate_base(cloud, local)
@@ -37,10 +37,11 @@ def candidate_modules(payload):
     # Remove the hard-coded cache filename after the local module has run.
     # HTTP providers then use Mihomo's URL-specific default path.
     cloud["proxy-providers"][PROVIDER] = {
-        "path-": None, "filter-": None, "override": {"additional-prefix": PREFIX},
+        "path-": None, "filter-": None, "override": {"additional-prefix": prefix},
     }
-    adapt_media_group(original_media_group(cloud))
-    cloud["rules!"] = retarget_rules(cloud["rules!"])
+    group = original_media_group(cloud)
+    adapt(group)
+    cloud["rules!"] = retarget_rules(cloud["rules!"], group["name"])
     return cloud, local
 
 
@@ -52,15 +53,17 @@ def validate_scope(cloud, local):
     return payload
 
 
-def build():
+def build(*, version=VERSION, factory=candidate_modules,
+          description="replaceable media subscription"):
     catalog = json.loads((ROOT / "profiles/catalog.json").read_text(encoding="utf-8"))
-    if catalog["profiles"][PROFILE]["versions"].get(VERSION, {}).get("status") == "stable":
+    if catalog["profiles"][PROFILE]["versions"].get(version, {}).get("status") == "stable":
         raise ValueError("published snapshots are immutable")
     payload = parse_payload((ROOT / "rules/manual-direct.yaml").read_text(encoding="utf-8"))
-    cloud, _ = candidate_modules(payload)
-    DIRECTORY.mkdir(parents=True, exist_ok=True)
-    text = "# v1.0.14 candidate: replaceable media subscription\n[YAML]\n" + dump(cloud)
-    (DIRECTORY / CLOUD).write_text(text, encoding="utf-8", newline="\n")
+    cloud, _ = factory(payload)
+    directory = BASE.parent / f"v{version}"
+    directory.mkdir(parents=True, exist_ok=True)
+    text = f"# v{version} candidate: {description}\n[YAML]\n" + dump(cloud)
+    (directory / CLOUD).write_text(text, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

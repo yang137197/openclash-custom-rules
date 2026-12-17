@@ -14,6 +14,7 @@ from pathlib import Path
 from strict_yaml import load_yaml
 import build_inherited_dns as inherited_dns
 import build_media_provider as media_provider
+import build_flybit_manual as flybit
 from sync_manual_direct import (
     parse_payload as parse_manual_direct_payload,
     validate_payload as validate_manual_direct_payload,
@@ -187,6 +188,8 @@ def load_module(relative, text):
 
 
 def cn_scope(entry):
+    if entry.get("mediaPolicy") == flybit.POLICY:
+        return flybit.validate_scope
     if entry.get("mediaPolicy") == media_provider.POLICY:
         return media_provider.validate_scope
     if entry.get("nodeDnsPolicy") == inherited_dns.POLICY:
@@ -543,17 +546,18 @@ def validate_profile_artifacts(profile_id, profile, modules):
             environment_records[version] = record
 
         local_template_path = entry.get("localModuleTemplatePath")
-        reuses_local = profile_id == JP and version == media_provider.VERSION
+        media_config = {media_provider.VERSION: media_provider, flybit.VERSION: flybit}.get(version)
+        reuses_local = profile_id == JP and media_config is not None
         if reuses_local:
             base = profile["versions"][inherited_dns.VERSION]
             require(entry.get("localTemplateVersion") == inherited_dns.VERSION and
                     local_template_path == inherited_dns.LOCAL_PATH and
                     entry.get("localTemplateSha256") == base["localTemplateSha256"] and
-                    entry.get("mediaPolicy") == media_provider.POLICY and
-                    entry.get("mediaGroup") == media_provider.GROUP and
+                    entry.get("mediaPolicy") == media_config.POLICY and
+                    entry.get("mediaGroup") == media_config.GROUP and
                     entry.get("nodeDnsPolicy") == inherited_dns.POLICY and
                     entry.get("selectionPolicy") == "ordered-fallback-russia-cn-direct",
-                    "v1.0.14 must reuse the published v1.0.13 local module and media policy")
+                    f"v{version} must use the published v1.0.13 template and declared media policy")
         if local_template_path:
             expected_template = inherited_dns.LOCAL_PATH if reuses_local else directory + "/local-tiktok-proxy.conf"
             if profile_id == JP and version in LEGACY_EXAMPLE_TEMPLATE_VERSIONS:

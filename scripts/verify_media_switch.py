@@ -5,14 +5,17 @@ import hashlib
 import http.client
 import json
 from pathlib import Path
+import socketserver
 import subprocess
 import tempfile
 import time
 import urllib.parse
+import urllib.request
 
 import yaml
 
 import build_media_provider as media
+import build_flybit_manual as flybit
 from build_inherited_dns import CLOUD, LOCAL, load_local
 from verify_dual_subscription_native import (HTTPServer, Origin, Proxy, TCPServer, TRAIL,
                                              URLLIB, free_port, start)
@@ -33,6 +36,60 @@ class Subscription(Origin):
             super().do_GET()
 
 
+def exercise_manual(check, target, port, origin, httpd, path, nodes, proxies):
+    """Prove the selector blocks before user input and after node deletion."""
+    def state():
+        with URLLIB.open(target, timeout=3) as response:
+            return json.loads(response.read())
+
+    def put(url, payload=None):
+        request = urllib.request.Request(url, method="PUT", headers={"Content-Type": "application/json"},
+                                         data=json.dumps(payload).encode() if payload else None)
+        with URLLIB.open(request, timeout=8) as response:
+            assert response.status in (200, 204)
+
+    def sample(case, proxy=None):
+        before = len(TRAIL)
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=4)
+        body = None
+        try:
+            connection.request("GET", origin + "/sample", headers={"Connection": "close"})
+            body = connection.getresponse().read()
+        except (OSError, http.client.HTTPException):
+            if proxy:
+                raise
+        finally:
+            connection.close()
+        labels = [entry[0] for entry in TRAIL[before:] if entry[2] == httpd.server_port]
+        if proxy:
+            check(case, body == b"local-fixture-ok" and labels == [proxy])
+        else:
+            check(case, body != b"local-fixture-ok" and not labels)
+
+    check("native-manual-selector", state()["type"] == "Selector")
+    sample("first-start-rejects-before-selection")
+    put(target, {"name": nodes[2]})
+    sample("user-picked-second-node", "B2")
+    proxies["B2"].alive = False
+    sample("no-traffic-through-alternate-on-error")
+    check("no-automatic-switch", state()["now"] == nodes[2])
+    proxies["B2"].alive = True
+    sample("recovered-choice-still-used", "B2")
+    # Keep the same URL. Only the selected name disappears in this refresh.
+    httpd.feeds[path].pop(1)
+    provider_url = target.split("/proxies/")[0] + "/providers/proxies/" + media.PROVIDER
+    put(provider_url)
+    deadline = time.monotonic() + 6
+    while time.monotonic() < deadline and nodes[2] in state()["all"]:
+        time.sleep(.1)
+    current = state()
+    check("removed-node-returns-to-reject", current["now"] == "REJECT"
+          and current["all"] == nodes[:2] + nodes[3:])
+    sample("no-traffic-after-removal")
+    put(target, {"name": nodes[3]})
+    sample("user-can-reselect-after-removal", "B3")
+
+
 def verify(args, home, servers):
     cases = []
 
@@ -48,10 +105,15 @@ def verify(args, home, servers):
     httpd = serve(HTTPServer(("127.0.0.1", 0), Subscription))
     httpd.downloads = []
     origin = f"http://127.0.0.1:{httpd.server_port}"
+    probe = serve(HTTPServer(("127.0.0.1", 0), Origin))
+    proxies = {}
+    manual = args.version == flybit.VERSION
+    policy = flybit if manual else media
 
     def node(name, label):
         server = TCPServer(("127.0.0.1", 0), Proxy)
-        server.allowed_ports = {httpd.server_port}
+        proxies[label] = server
+        server.allowed_ports = {httpd.server_port, probe.server_port}
         server.label, server.alive, server.kind, server.delay = label, True, "http", .01
         serve(server)
         return dict(name=name, type="http", server="127.0.0.1", port=server.server_address[1])
@@ -64,16 +126,32 @@ def verify(args, home, servers):
         missing: [],
     }
     local = load_local((media.BASE / LOCAL).read_text(encoding="utf-8"))
-    group_path = "/proxies/" + urllib.parse.quote(media.GROUP, safe="")
+    group_path = "/proxies/" + urllib.parse.quote(policy.GROUP, safe="")
     first_merge = None
-    for phase, path, label in [("original", a, "A1"), ("changed", b, "B1"),
-                               ("restored", a, "A1"), ("empty", missing, None)]:
+    phases = [("original", a, "A1"), ("changed", b, "B1"), ("restored", a, "A1")]
+    if manual:
+        # An AnyTLS fixture intentionally has no upstream. This tests decoding
+        # and membership only; it cannot prove a real provider's connectivity.
+        sink = serve(TCPServer(("127.0.0.1", 0), socketserver.BaseRequestHandler))
+        httpd.feeds[b].append(dict(name="首尔 AnyTLS", type="anytls", server="127.0.0.1",
+                                   port=sink.server_address[1], password="fixture-only"))
+        original = local["proxy-providers"][media.PROVIDER]
+        check("local-still-has-legacy-filter-and-path", "日本" in original["filter"] and bool(original["path"]))
+        old_cache = home / original["path"]
+        old_cache.parent.mkdir(parents=True, exist_ok=True)
+        old_cache.write_text(yaml.safe_dump({"proxies": httpd.feeds[a]}), encoding="utf-8")
+        # Compare against the official merge of the unchanged local template.
+        # There is no core start or request for the original feed.
+        first_merge = merge(args.ruby, args.official_yaml, home, {}, local, policy.DIRECTORY / CLOUD)
+        first_merge["proxy-providers"][media.PROVIDER].pop("url")
+        phases = [("direct-replacement", b, None)]
+    for phase, path, label in phases + [("empty", missing, None)]:
         local["proxy-providers"][media.PROVIDER]["url"] = origin + path
-        merged = merge(args.ruby, args.official_yaml, home, {}, local, media.DIRECTORY / CLOUD)
-        group = next(g for g in merged["proxy-groups"] if g["name"] == media.GROUP)
+        merged = merge(args.ruby, args.official_yaml, home, {}, local, policy.DIRECTORY / CLOUD)
+        group = next(g for g in merged["proxy-groups"] if g["name"] == policy.GROUP)
         provider = merged["proxy-providers"][media.PROVIDER]
         check(phase + "-provider", "filter" not in provider and "path" not in provider and
-              provider["url"] == origin + path and provider["override"] == {"additional-prefix": media.PREFIX})
+              provider["url"] == origin + path and provider["override"] == {"additional-prefix": policy.PREFIX})
         normalized = copy.deepcopy(merged)
         normalized["proxy-providers"][media.PROVIDER].pop("url")
         if first_merge is None:
@@ -81,12 +159,12 @@ def verify(args, home, servers):
         check(phase + "-only-url-differs", normalized == first_merge)
         # Test the actual HTTP provider and group in isolation. Use the same home
         # across all four starts. No external resources or real credentials.
-        provider["health-check"]["url"] = group["url"] = origin + "/generate_204"
+        provider["health-check"]["url"] = group["url"] = f"http://127.0.0.1:{probe.server_port}/generate_204"
         controller = f"127.0.0.1:{free_port()}"
         config = {"mixed-port": free_port(), "external-controller": controller,
                   "allow-lan": False, "mode": "rule", "geo-auto-update": False,
                   "proxy-providers": {media.PROVIDER: provider}, "proxy-groups": [group],
-                  "rules": ["MATCH," + media.GROUP]}
+                  "rules": ["MATCH," + policy.GROUP]}
         conf = home / "switch.yaml"
         conf.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
         previous = len(httpd.downloads)
@@ -95,7 +173,9 @@ def verify(args, home, servers):
                                     stdout=log, stderr=subprocess.STDOUT)
             try:
                 target = "http://" + controller + group_path
-                expected = [media.PREFIX + n["name"] for n in httpd.feeds[path]]
+                expected = [policy.PREFIX + n["name"] for n in httpd.feeds[path]]
+                if manual:
+                    expected.insert(0, "REJECT")
                 if path == a:
                     expected.reverse()
                 if not expected:
@@ -118,6 +198,11 @@ def verify(args, home, servers):
                 check(phase + "-members-and-selection", True)
                 if phase != "restored":
                     check(phase + "-requests-current-url", path in httpd.downloads[previous:])
+                if manual and path == b:
+                    check("no-legacy-feed-request", a not in httpd.downloads)
+                    check("anytls-node-present", flybit.PREFIX + "首尔 AnyTLS" in state["all"])
+                    exercise_manual(check, target, config["mixed-port"], origin, httpd, path, expected, proxies)
+                    continue
                 before = len(TRAIL)
                 connection = http.client.HTTPConnection("127.0.0.1", config["mixed-port"], timeout=4)
                 body = None
@@ -138,12 +223,13 @@ def verify(args, home, servers):
                 if core.poll() is None:
                     core.terminate()
                 core.wait(timeout=10)
-    return {"version": media.VERSION, "passed": True, "caseCount": len(cases), "cases": cases,
+    return {"version": policy.VERSION, "passed": True, "caseCount": len(cases), "cases": cases,
             "loopbackOnly": True, "realSubscriptionsUsed": False, "formalAcceptance": False}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", choices=(media.VERSION, flybit.VERSION), default=media.VERSION)
     parser.add_argument("--core", required=True)
     parser.add_argument("--ruby", required=True)
     parser.add_argument("--official-yaml", type=Path, required=True)

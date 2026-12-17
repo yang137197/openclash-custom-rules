@@ -451,6 +451,36 @@
           "mediaPolicy": "replaceable-all-media",
           "localTemplateVersion": "1.0.13",
           "mediaGroup": "流媒体与下载"
+        },
+        "1.0.15": {
+          "status": "candidate",
+          "kind": "native-dual-subscription-jp",
+          "selectionPolicy": "ordered-fallback-russia-cn-direct",
+          "versionDirectory": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.15",
+          "modulePath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.15/openclash-overwrite.conf",
+          "moduleSha256": "f74d5015f0d8927d5b1ca38c94ea7eebee1a4f28c62399a042033c6a867719be",
+          "localModuleTemplatePath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.13/local-tiktok-proxy.conf",
+          "localTemplateSha256": "7f7a52ea93681105f911bb465ca35b98c4534efb0f60aaf4a427cab1212e370b",
+          "requirementsPath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.15/REQUIREMENTS.md",
+          "setupPath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.15/SETUP.md",
+          "environmentPath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.15/ENVIRONMENT.json",
+          "requirements": [
+            "F1",
+            "F2",
+            "F3",
+            "F4",
+            "F5"
+          ],
+          "manualRulesPath": "rules/manual-direct.yaml",
+          "localProxyName": "TikTok-ISP-Local",
+          "firstHopGroup": "TikTok首跳",
+          "firstHopProvider": "iKuuu",
+          "tiktokGroup": "Tiktok美国出口测速",
+          "foreignGroup": "ikuuu-默认代理",
+          "nodeDnsPolicy": "inherit-ikuuu-tcp-dns",
+          "mediaPolicy": "manual-flybit-only",
+          "localTemplateVersion": "1.0.13",
+          "mediaGroup": "Flybit-流媒体"
         }
       },
       "manualRulesPath": "rules/manual-direct.yaml",

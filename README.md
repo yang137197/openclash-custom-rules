@@ -10,7 +10,11 @@
 
 ## 开发候选
 
-候选版 **v1.0.14** 支持只换本地第二订阅 URL，全量纳入流媒体与下载节点。复用 v1.0.13 本地模块。已完成本地验证，待实机验收，正式滚动入口保持原版。
+候选版 **v1.0.15** 直接将第二订阅替换为 Flybit。「Flybit-流媒体」纳入该订阅全部可加载节点，自动测速、仅手动选择，第一次使用请先从 REJECT 切换到节点。待实机验证。
+
+[需求](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.15/REQUIREMENTS.md) · [直接替换与回退](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.15/SETUP.md) · [云模块文件](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.15/openclash-overwrite.conf) · [验证记录](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.15/VALIDATION.md)
+
+上一候选版 **v1.0.14** 支持只换本地第二订阅 URL，全量纳入流媒体与下载节点。复用 v1.0.13 本地模块。已完成本地验证，待实机验收，正式滚动入口保持原版。
 
 [需求](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.14/REQUIREMENTS.md) · [换源与回退](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.14/SETUP.md) · [云模块文件](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.14/openclash-overwrite.conf) · [验证记录](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.14/VALIDATION.md)
 
