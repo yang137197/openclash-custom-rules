@@ -1,6 +1,6 @@
 # tiktok-router-loongproxy-jp-us v1.0.16 开发需求
 
-2026-12-17 · candidate · 本地验证阶段。正式基线为 [v1.0.13](../v1.0.13/REQUIREMENTS.md)，沿用 [v1.0.15](../v1.0.15/REQUIREMENTS.md) 的媒体手选策略。本版单独提供配对的云覆写和本地模板，暂不推送，不改变正式滚动入口。
+2026-12-17 · candidate · 本地验证通过，待实机验证。正式基线为 [v1.0.13](../v1.0.13/REQUIREMENTS.md)，沿用 [v1.0.15](../v1.0.15/REQUIREMENTS.md) 的媒体手选策略。本版单独提供配对的云覆写和本地模板，仅推送至独立测试分支 `codex/flybit-pair-v1016`，不改变正式滚动入口。
 
 ## 用户需求及验收条件
 

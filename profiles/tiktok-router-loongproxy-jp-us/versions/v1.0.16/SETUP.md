@@ -1,6 +1,16 @@
 # v1.0.16 配对模板与配置说明
 
-**当前仅交付本地候选文件，没有本版远程订阅地址。** 保持运行中的模块组合不动。请勿将本版云文件作为第二个本地模块上传，也不要把新模板与 v1.0.15 或正式滚动云模块混用。
+**独立测试分支，待实机验证。** 本版云覆写和本地模板必须成对更换。
+
+## 固定测试订阅地址
+
+将以下 URL 填入完整云覆写的订阅设置。地址锁定通过本地验证的提交 `869dfb1`。
+
+```text
+https://raw.githubusercontent.com/yang137197/openclash-custom-rules/869dfb1b2916288bc5926732e00ff6a2b2f899ac/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16/openclash-overwrite.conf
+```
+
+下载[同一提交的配对本地模板](https://raw.githubusercontent.com/yang137197/openclash-custom-rules/869dfb1b2916288bc5926732e00ff6a2b2f899ac/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16/local-tiktok-proxy.conf)，按下表填写。Flybit 私人订阅地址仅填入本地模块。请勿将本版云文件作为第二个本地模块上传，也不要把新模板与 v1.0.15 或正式滚动云模块混用。
 
 [本地占位模板](local-tiktok-proxy.conf) · [配套完整云覆写](openclash-overwrite.conf) · [验证结果与文件校验值](VALIDATION.md)
 
@@ -21,7 +31,7 @@ v1.0.15 沿用了 v1.0.13 本地模板，靠云覆写删除旧筛选和缓存路
 
 保留 `dual-ikuuu` 的路径、筛选和末尾的 `[Overwrite]` 原文。云覆写会将 iKuuu 的筛选扩展到日本 Z 数字 IEPL 与俄罗斯节点。`dual-flybit` 没有 `filter` 或固定 `path`，组的 `use` 仅含 `dual-flybit`。本地 `proxies+` 只有 TikTok 的 ISP 条目。无需填写任何媒体节点名称、服务器或密码。
 
-## 获得同版本远程云覆写后的实机步骤
+## 实机验证步骤
 
 1. 私下备份原配对模块、匹配配置、版本、顺序及启用状态。保留 iKuuu 完整主订阅。先检查 Flybit URL 可由路由器 DIRECT 下载，推荐顶层包含 `proxies` 的 Mihomo YAML，节点名称唯一且类型受目标内核支持。
 2. 用本版固定地址替换完整云覆写，核对下载的文件头为 `# v1.0.16 candidate: Flybit manual selector (dual-flybit)`。用本版本地模板整体替换旧本地模块并填写六项。完成两个模块的替换后再应用，不在中间状态重启。
