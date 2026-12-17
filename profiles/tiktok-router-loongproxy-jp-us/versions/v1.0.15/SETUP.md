@@ -2,6 +2,14 @@
 
 tiktok-router-loongproxy-jp-us · candidate · 2026-12-17。可直接从 v1.0.13 或 v1.0.14 切换。请在同一次重启前改好云覆写和本地 URL。首次使用需手选节点才能播放或下载。
 
+## 固定测试订阅地址
+
+复制下面的地址到完整云覆写的订阅设置。地址锁定已通过本地验证的提交 `5f03bef`。Flybit 私人订阅只填在本地模块中。
+
+```text
+https://raw.githubusercontent.com/yang137197/openclash-custom-rules/5f03bef5e81807968ca2c1091998dd43efe9622a/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.15/openclash-overwrite.conf
+```
+
 ## 一次完成升级
 
 1. 在本地记下现有模块顺序、匹配路径与启用状态，保管好需要的回退资料。无需启用或额外配置良心云。不要分享私人订阅或已填写的本地模块。
