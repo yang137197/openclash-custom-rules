@@ -178,7 +178,13 @@
     "1.0.15": "native and switch reports match"
   },
   "pending": [
-    "actual Flybit subscription and node connectivity",
-    "target device validation and acceptance"
-  ]
+    "v1.0.16 dated debug-log evidence and runtime configuration, including enabled module order"
+  ],
+  "userAcceptance": {
+    "date": "2026-12-18",
+    "source": "user-report",
+    "confirmed": true,
+    "candidateCommit": "869dfb1b2916288bc5926732e00ff6a2b2f899ac",
+    "environmentVerified": false
+  }
 }

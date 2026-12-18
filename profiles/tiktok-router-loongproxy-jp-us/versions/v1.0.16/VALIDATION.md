@@ -2,7 +2,7 @@
 
 tiktok-router-loongproxy-jp-us · 2026-12-17 · 候选版 · [逐项结果](VALIDATION.json)
 
-使用 OpenClash `e553e82` 的官方 `YAML.rb`、Ruby 4.0.10、Windows amd64 版 Mihomo v1.19.34 和本机回环测试服务。未连接路由器或使用真实机场订阅。目标设备上的 alpha-gbc76c13 仍需实机验证。
+使用 OpenClash `e553e82` 的官方 `YAML.rb`、Ruby 4.0.10、Windows amd64 版 Mihomo v1.19.34 和本机回环测试服务。未连接路由器或使用真实机场订阅。下列结果仅描述本地测试。用户验收与设备环境核对单独记录。
 
 | 验证范围 | 结果 | 主要覆盖 |
 |---|---|---|
@@ -26,4 +26,8 @@ v1.0.13、v1.0.14、v1.0.15 内核检查分别通过 100、100、101 项，后�
 | [完整云覆写](openclash-overwrite.conf) | `66180d6b25f4014f6d7e5dd4edeb3fdb0b1183a9663f97e46145d0e8a05edc2a` |
 | [配对本地模板](local-tiktok-proxy.conf) | `b388f8d0cbe994584525128ab7866f15a4c6e36bc46a95e8205084def37b16e0` |
 
-仍需按[实机说明](SETUP.md)核对真实订阅下载、协议连接、测速、手选、播放与下载。未发布或更新正式版。
+## 用户验收与环境核对
+
+2026-12-18，用户确认 v1.0.16 已验收。交付的[固定候选提交](https://github.com/yang137197/openclash-custom-rules/commit/869dfb1b2916288bc5926732e00ff6a2b2f899ac)与上述两个文件的哈希一致。用户反馈为整体验收，未提供逐节点或逐业务测试数据。
+
+待核对本版运行时的脱敏调试日志及启用模块顺序。[环境记录](ENVIRONMENT.json)仍为 pending，正式滚动覆写保持不变。

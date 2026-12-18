@@ -1,6 +1,6 @@
 # v1.0.16 配对模板与配置说明
 
-**独立测试分支，待实机验证。** 本版云覆写和本地模板必须成对更换。
+**用户已验收，待核对本版调试日志。** 本版云覆写和本地模板必须成对更换。
 
 ## 固定测试订阅地址
 
@@ -78,6 +78,6 @@ v1.0.15 沿用了 v1.0.13 本地模板，靠云覆写删除旧筛选和缓存路
 | 覆写设置→规则设置 | 仅代理命中规则/额外本地规则 | 原基线关闭。已有额外规则需核对优先级 |
 | 插件设置→GEO数据库/大陆白名单订阅 | GeoSite/GeoIP/CN provider | 保持可用。保留private/tiktok/google/CN和Telegram依赖 |
 
-用户确认目标环境沿用 OpenClash 0.48.002、Mihomo alpha-gbc76c13、OpenWrt 24.10.2 x86_64。详见[环境记录](ENVIRONMENT.json)。本版尚待实机验证。
+用户确认目标环境沿用 OpenClash 0.48.002、Mihomo alpha-gbc76c13、OpenWrt 24.10.2 x86_64。详见[环境记录](ENVIRONMENT.json)。目标环境信息来自历史记录，本版实际运行设置待核对。
 
 [官方覆写模块说明](https://raw.githubusercontent.com/vernesong/OpenClash/dev/.github/skills/openclash-user-guide/16-overwrite-module-format.md) · [配置订阅说明](https://raw.githubusercontent.com/vernesong/OpenClash/dev/.github/skills/openclash-user-guide/12-subscribe-config.md) · [需求与边界](REQUIREMENTS.md)

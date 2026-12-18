@@ -21,11 +21,11 @@
   },
   "evidence": {
     "source": "user-report",
-    "capturedAt": "2026-12-17",
+    "capturedAt": "2026-12-18",
     "rawDebugLogCommitted": false,
-    "runtimeAcceptance": "not-run",
-    "userConfirmed": false,
-    "summary": "用户于 2026-12-17 确认继续使用 v1.0.13 的测试环境。详细构建来自该版本历史记录。本次变更为 dual-flybit 配对模板，尚未进行 v1.0.16 实机验证。"
+    "runtimeAcceptance": "passed",
+    "userConfirmed": true,
+    "summary": "用户于 2026-12-18 确认 v1.0.16 已验收。目标设备沿用 v1.0.13，详细构建取自历史环境记录。当前版本的调试日志、模块顺序和运行设置仍待核对。"
   },
   "reusedFromVersion": null,
   "setupDocument": "SETUP.md",

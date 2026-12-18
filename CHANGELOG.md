@@ -4,7 +4,7 @@
 
 - P1–P2 新增成对的本地模板与云覆写，媒体订阅统一改用 `dual-flybit`。删除良心云键名、占位符、旧缓存路径、节点筛选、前缀及云端兼容补丁。仅接收 Flybit 的全部可加载节点。
 - P3–P4 保留 Flybit-流媒体手选、首项 REJECT 及自动测速，保持 iKuuu、TikTok、俄罗斯与直连分流。限定新模板逐字复用 v1.0.13 的单行 DNS 继承命令。
-- P5 增加混用版本拦截、官方合并、旧缓存、手选故障和历史版本回归检查。独立测试分支已提供固定订阅链接，未实机验收，正式滚动入口不变。[配对说明](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16/SETUP.md)
+- P5 增加混用版本拦截、官方合并、旧缓存、手选故障和历史版本回归检查。用户于 2026-12-18 确认验收，待核对本版调试日志和模块顺序。正式滚动入口不变。[配对说明](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16/SETUP.md)
 
 ## tiktok-router-loongproxy-jp-us v1.0.15 — candidate (2026-12-17)
 
