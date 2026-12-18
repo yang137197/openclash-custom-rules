@@ -4,13 +4,13 @@
   "currentProfile": "tiktok-router-loongproxy-jp-us",
   "profiles": {
     "tiktok-router-loongproxy-jp-us": {
-      "title": "iKuuu 日本首跳与默认代理、俄罗斯分流及入口 DNS 继承 + Loongproxy 美国 TikTok + 良心云日本流媒体",
+      "title": "iKuuu 日本首跳与默认代理、俄罗斯分流及入口 DNS 继承 + Loongproxy 美国 TikTok + Flybit 手选流媒体",
       "status": "stable",
-      "currentVersion": "1.0.13",
+      "currentVersion": "1.0.16",
       "profileReadmePath": "profiles/tiktok-router-loongproxy-jp-us/README.md",
       "validationTestPath": "scripts/test_profile_tiktok_router_loongproxy_jp_us.py",
       "latestModulePath": "profiles/tiktok-router-loongproxy-jp-us/overwrite/openclash-overwrite.conf",
-      "latestModuleSha256": "039ce92c9269818c04a3bac669fd2e5bcf14cf39745f9255573e11c89bdb5ff7",
+      "latestModuleSha256": "66180d6b25f4014f6d7e5dd4edeb3fdb0b1183a9663f97e46145d0e8a05edc2a",
       "immutableVersionDirectories": [
         "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.0",
         "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.4",
@@ -19,7 +19,8 @@
         "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.7",
         "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.8",
         "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.9",
-        "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.13"
+        "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.13",
+        "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16"
       ],
       "versions": {
         "1.0.0": {
@@ -483,7 +484,7 @@
           "mediaGroup": "Flybit-流媒体"
         },
         "1.0.16": {
-          "status": "candidate",
+          "status": "stable",
           "kind": "native-dual-subscription-jp",
           "selectionPolicy": "ordered-fallback-russia-cn-direct",
           "versionDirectory": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16",
@@ -511,7 +512,11 @@
           "mediaPolicy": "manual-flybit-pair",
           "localTemplateVersion": "1.0.16",
           "mediaGroup": "Flybit-流媒体",
-          "mediaProvider": "dual-flybit"
+          "mediaProvider": "dual-flybit",
+          "releaseTag": "tiktok-router-loongproxy-jp-us-v1.0.16",
+          "releaseUrl": "https://github.com/yang137197/openclash-custom-rules/releases/tag/tiktok-router-loongproxy-jp-us-v1.0.16",
+          "versionedModuleUrl": "https://raw.githubusercontent.com/yang137197/openclash-custom-rules/tiktok-router-loongproxy-jp-us-v1.0.16/profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16/openclash-overwrite.conf",
+          "releaseNotesPath": "profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16/RELEASE_NOTES.md"
         }
       },
       "manualRulesPath": "rules/manual-direct.yaml",

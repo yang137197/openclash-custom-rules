@@ -2,8 +2,8 @@
   "profileId": "tiktok-router-loongproxy-jp-us",
   "version": "1.0.16",
   "checkedAt": "2026-12-17",
-  "status": "candidate",
-  "formalAcceptance": false,
+  "status": "stable",
+  "formalAcceptance": true,
   "routerAccess": false,
   "realSubscriptionsUsed": false,
   "native": {
@@ -177,14 +177,22 @@
     "1.0.14": "native and switch reports match",
     "1.0.15": "native and switch reports match"
   },
-  "pending": [
-    "v1.0.16 dated debug-log evidence and runtime configuration, including enabled module order"
-  ],
+  "pending": [],
   "userAcceptance": {
     "date": "2026-12-18",
     "source": "user-report",
     "confirmed": true,
     "candidateCommit": "869dfb1b2916288bc5926732e00ff6a2b2f899ac",
-    "environmentVerified": false
-  }
+    "environmentVerified": true
+  },
+  "acceptedCommit": "869dfb1b2916288bc5926732e00ff6a2b2f899ac",
+  "environment": "ENVIRONMENT.json",
+  "acceptanceBasis": "2026-12-18 用户整体验收及模块顺序确认，结合当日 09:37:53 调试日志核对运行环境。native 和 mediaSwitch 保留本地测试时的原始记录。",
+  "notIndependentlyVerified": [
+    "individual streaming services and throughput",
+    "live AnyTLS handshake",
+    "IPv6 end-to-end reachability",
+    "scheduled refresh and DNS rotation",
+    "on-device rollback"
+  ]
 }

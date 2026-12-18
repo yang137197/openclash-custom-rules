@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "profileId": "tiktok-router-loongproxy-jp-us",
   "version": "1.0.16",
-  "status": "pending",
+  "status": "verified",
   "behaviorChanged": true,
   "environment": {
     "openclashVersion": "0.48.002",
@@ -14,23 +14,37 @@
     "deviceModel": "QEMU Standard PC (i440FX + PIIX), 2C2T"
   },
   "runtimeConfiguration": {
-    "activeConfigLabel": "unknown",
-    "enabledModulesInOrder": [],
-    "settingsBaseline": "unknown",
-    "settingsDeviations": []
+    "activeConfigLabel": "ikuuu",
+    "enabledModulesInOrder": [
+      "完整云覆写（启用）",
+      "配对本地模块（启用）"
+    ],
+    "settingsBaseline": "deviations",
+    "settingsDeviations": [
+      "与 SETUP 原基线相比，插件启用 IPv6 代理和 IPv6 DNS 解析。合并配置的 ipv6 及 dns.ipv6 均为 false。"
+    ]
   },
   "evidence": {
-    "source": "user-report",
+    "source": "debug-log",
     "capturedAt": "2026-12-18",
     "rawDebugLogCommitted": false,
     "runtimeAcceptance": "passed",
     "userConfirmed": true,
-    "summary": "用户于 2026-12-18 确认 v1.0.16 已验收。目标设备沿用 v1.0.13，详细构建取自历史环境记录。当前版本的调试日志、模块顺序和运行设置仍待核对。"
+    "summary": "2026-12-18 用户确认验收。已核对当天 09:37:53 的调试日志及用户补充的模块顺序。日志覆写模块段未列出具体模块。用户确认内置模块 → 完整云覆写 → 配对本地模块，仅启用云和本地两项。原始日志和真实凭据不入仓。"
   },
   "reusedFromVersion": null,
   "setupDocument": "SETUP.md",
-  "targetReference": {
-    "source": "../v1.0.13/ENVIRONMENT.json",
-    "unchangedOnDevice": "user-confirmed 2026-12-17, target environment only"
-  }
+  "testedArtifact": {
+    "commit": "869dfb1b2916288bc5926732e00ff6a2b2f899ac",
+    "sha256": {
+      "openclash-overwrite.conf": "66180d6b25f4014f6d7e5dd4edeb3fdb0b1183a9663f97e46145d0e8a05edc2a",
+      "local-tiktok-proxy.conf": "b388f8d0cbe994584525128ab7866f15a4c6e36bc46a95e8205084def37b16e0"
+    }
+  },
+  "observations": [
+    "OpenClash 0.48.002，Meta 内核检查与 API 返回 alpha-gbc76c13。系统为 OpenWrt 24.10.2 x86_64，LuCI git-25.193.28761-d26f9e0-1。",
+    "Fake-IP、规则模式、Dnsmasq 转发，自定义 DNS、路由本机代理、UDP 转发及禁用 QUIC 均已启用。IPv6 区域绕过关闭。未测试端到端 IPv6。",
+    "日志计划任务含每天 04:00 的配置订阅任务和 05:00 的固定候选云模块下载任务。计划不证明实际执行。节点域名策略包含一条 TCP DNS 映射，未实测轮换。",
+    "五组及手动直连内容与候选一致。40 条规则中 31 条可逐字核对，9 条 CIDR 的地址部分已脱敏。日志中有默认代理、直连与固定 ISP 相关记录，未独立验证各平台播放或下载。"
+  ]
 }

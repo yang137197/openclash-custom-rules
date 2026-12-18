@@ -1,6 +1,6 @@
 # v1.0.16 本地验证
 
-tiktok-router-loongproxy-jp-us · 2026-12-17 · 候选版 · [逐项结果](VALIDATION.json)
+tiktok-router-loongproxy-jp-us · 2026-12-17 本地测试 · 2026-12-18 正式验收 · stable · [逐项结果](VALIDATION.json)
 
 使用 OpenClash `e553e82` 的官方 `YAML.rb`、Ruby 4.0.10、Windows amd64 版 Mihomo v1.19.34 和本机回环测试服务。未连接路由器或使用真实机场订阅。下列结果仅描述本地测试。用户验收与设备环境核对单独记录。
 
@@ -21,7 +21,7 @@ tiktok-router-loongproxy-jp-us · 2026-12-17 · 候选版 · [逐项结果](VALI
 
 v1.0.13、v1.0.14、v1.0.15 内核检查分别通过 100、100、101 项，后两版换源检查通过 19、21 项。以上结果与版本目录内原记录一致。正式滚动入口和既有快照保持原样。
 
-| 未填写的候选文件 | SHA-256 |
+| 正式版文件（未填写凭据） | SHA-256 |
 |---|---|
 | [完整云覆写](openclash-overwrite.conf) | `66180d6b25f4014f6d7e5dd4edeb3fdb0b1183a9663f97e46145d0e8a05edc2a` |
 | [配对本地模板](local-tiktok-proxy.conf) | `b388f8d0cbe994584525128ab7866f15a4c6e36bc46a95e8205084def37b16e0` |
@@ -30,4 +30,10 @@ v1.0.13、v1.0.14、v1.0.15 内核检查分别通过 100、100、101 项，后�
 
 2026-12-18，用户确认 v1.0.16 已验收。交付的[固定候选提交](https://github.com/yang137197/openclash-custom-rules/commit/869dfb1b2916288bc5926732e00ff6a2b2f899ac)与上述两个文件的哈希一致。用户反馈为整体验收，未提供逐节点或逐业务测试数据。
 
-待核对本版运行时的脱敏调试日志及启用模块顺序。[环境记录](ENVIRONMENT.json)仍为 pending，正式滚动覆写保持不变。
+[环境记录](ENVIRONMENT.json)已核对 2026-12-18 09:37:53 的调试日志。OpenClash 0.48.002，Mihomo alpha-gbc76c13，OpenWrt 24.10.2 x86_64，内核 6.12.38。模块设置段只有查询命令。用户确认从上到下为内置模块 → 完整云覆写 → 配对本地模块，仅启用云和本地两项。
+
+- 云覆写计划任务指向本版固定候选提交。五个业务组与候选逐项相同，Flybit-流媒体为手选，首项 REJECT，仅引用 `dual-flybit`。Manual-Direct 内容和顺序一致。40 条分流规则中 31 条逐字相同，另 9 条的地址部分已脱敏，无法独立核对原地址。
+- 核心 API 返回正常版本信息。日志样本有默认代理、直连及 TikTok-ISP-Local 相关记录。未从样本独立确认真实 Flybit 节点总数、AnyTLS 握手、播放速度或每项业务。
+- 插件启用 IPv6 代理和 IPv6 DNS 解析，采用 TProxy，IPv6 区域绕过关闭。日志中的合并配置为 `ipv6: false` 和 `dns.ipv6: false`。本次未改变这些设置，未验证端到端 IPv6。
+- 回环测试记录中的 `formalAcceptance: false` 仅适用于该次离线测试。正式验收依据为用户确认及本版日志。没有使用桌面内核版本代替设备版本。
+- 正式云模块和本地模板与已测提交逐字节一致。保留云文件首行的 candidate 注释。日常直连变更仅同步滚动文件，不修改标签快照。
