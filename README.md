@@ -34,6 +34,8 @@ https://raw.githubusercontent.com/yang137197/openclash-custom-rules/main/profile
 
 五组及提供商60秒/5000毫秒/204检测；GLOBAL不定时检测。不改面板。指定流媒体、网盘、游戏平台和专用下载域名走 Flybit，国内/局域网和手动直连保留；TikTok不回退普通机场或DIRECT。完整平台名单、排序及限制见[合同](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16/REQUIREMENTS.md)。
 
+**保留 Flybit 手选结果**　进入 **服务 → OpenClash → 插件设置 → 流媒体增强**，建议取消勾选「自动选择解锁节点」并点击「保存配置」。该功能可能改写手选节点。关闭后仍每 60 秒检测节点的延迟和可用性。[查看设置说明](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16/SETUP.md#openclash-设置建议)
+
 ## 手动直连与版本维护
 
 rules/manual-direct.yaml是唯一手动直连源。payload中的合法DOMAIN/DOMAIN-SUFFIX可任意增删，不固定清单、数量或源哈希；保留语法和逐项同序同步校验及重复项。提交main后等待Sync manual direct rules工作流和生成提交成功，再更新同一滚动云模块并重启。日常数据维护不创建版本/Release，不改已发布快照。

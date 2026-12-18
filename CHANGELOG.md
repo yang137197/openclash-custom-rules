@@ -4,6 +4,7 @@
 
 - P1–P2 新增成对的本地模板与云覆写，媒体订阅统一改用 `dual-flybit`。删除良心云键名、占位符、旧缓存路径、节点筛选、前缀及云端兼容补丁。仅接收 Flybit 的全部可加载节点。
 - P3–P4 保留 Flybit-流媒体手选、首项 REJECT 及自动测速，保持 iKuuu、TikTok、俄罗斯与直连分流。限定新模板逐字复用 v1.0.13 的单行 DNS 继承命令。
+- P3 补充[手选设置](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16/SETUP.md#openclash-设置建议)。建议在 OpenClash 的「流媒体增强」中关闭「自动选择解锁节点」，保留每 60 秒的节点健康检查。
 - P5 增加混用版本拦截、官方合并、旧缓存、手选故障和历史版本回归检查。2026-12-18 用户确认验收。已核对当天 09:37:53 的调试日志及用户补充的模块顺序。 已将通过验收的云覆写同步至原滚动路径。旧版本升级必须同时更换本地模板。[配对说明](profiles/tiktok-router-loongproxy-jp-us/versions/v1.0.16/SETUP.md)
 
 ## tiktok-router-loongproxy-jp-us v1.0.15 — candidate (2026-12-17)

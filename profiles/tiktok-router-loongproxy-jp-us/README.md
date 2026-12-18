@@ -24,6 +24,10 @@ https://raw.githubusercontent.com/yang137197/openclash-custom-rules/main/profile
 
 本地模块随完整 iKuuu 配置合并提取匹配节点入口的 TCP DNS。完整订阅建议每天 04:00 更新，提供商每小时独立刷新。仅刷新提供商不会重算 DNS。
 
+## Flybit 手选设置
+
+进入 **服务 → OpenClash → 插件设置 → 流媒体增强**，建议关闭「自动选择解锁节点」并点击「保存配置」。Netflix、Disney+ 和 HBO Max 共用 `Flybit-流媒体`，其中一个平台的解锁检测如果改了节点，其他使用该组的新连接也会受影响。关闭后每 60 秒的健康检查照常运行。[完整设置](versions/v1.0.16/SETUP.md#openclash-设置建议)
+
 ## 业务边界
 
 TikTok首跳及 ikuuu-默认代理仅用 iKuuu 日本 Z 数字 IEPL。俄罗斯组仅用 iKuuu 俄罗斯节点。三组按各自订阅顺序回退。Flybit-流媒体仅纳入 dual-flybit 的全部可加载节点。自动检测、仅手选，无有效选择时使用 REJECT，故障或恢复不自动切换。Tiktok美国出口测速固定 TikTok-ISP-Local，经 TikTok首跳。五组及提供商每 60 秒检测，5 秒超时，期望 HTTP 204。GLOBAL 不定时检测。
