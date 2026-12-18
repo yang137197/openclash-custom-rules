@@ -52,7 +52,7 @@ def load_local(text):
     """The only permitted exception to single-section, strictly parsed YAML."""
     body, marker, tail = text.partition("\n[Overwrite]\n")
     if not marker or tail != COMMAND + "\n":
-        raise ValueError("v1.0.13 requires exactly the approved local DNS action")
+        raise ValueError("local template requires exactly the approved DNS action")
     local = load_yaml(body, module=True)
     if text != render_local(local):
         raise ValueError("unexpected content or noncanonical local module")

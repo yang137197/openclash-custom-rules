@@ -13,6 +13,9 @@ from pathlib import Path
 
 from strict_yaml import load_yaml
 import build_inherited_dns as inherited_dns
+import build_media_provider as media_provider
+import build_flybit_manual as flybit
+import build_flybit_pair as flybit_pair
 from sync_manual_direct import (
     parse_payload as parse_manual_direct_payload,
     validate_payload as validate_manual_direct_payload,
@@ -180,12 +183,18 @@ def sha(text):
 
 
 def load_module(relative, text):
-    if relative == inherited_dns.LOCAL_PATH:
+    if relative in (inherited_dns.LOCAL_PATH, flybit_pair.LOCAL_PATH):
         return inherited_dns.load_local(text)
     return load_yaml(text, module=True)
 
 
 def cn_scope(entry):
+    if entry.get("mediaPolicy") == flybit_pair.POLICY:
+        return flybit_pair.validate_scope
+    if entry.get("mediaPolicy") == flybit.POLICY:
+        return flybit.validate_scope
+    if entry.get("mediaPolicy") == media_provider.POLICY:
+        return media_provider.validate_scope
     if entry.get("nodeDnsPolicy") == inherited_dns.POLICY:
         return inherited_dns.validate_scope
     if entry.get("nodeDnsPolicy") == "router-local-ikuuu":
@@ -540,8 +549,30 @@ def validate_profile_artifacts(profile_id, profile, modules):
             environment_records[version] = record
 
         local_template_path = entry.get("localModuleTemplatePath")
+        media_config = {media_provider.VERSION: media_provider, flybit.VERSION: flybit}.get(version)
+        reuses_local = profile_id == JP and media_config is not None
+        if reuses_local:
+            base = profile["versions"][inherited_dns.VERSION]
+            require(entry.get("localTemplateVersion") == inherited_dns.VERSION and
+                    local_template_path == inherited_dns.LOCAL_PATH and
+                    entry.get("localTemplateSha256") == base["localTemplateSha256"] and
+                    entry.get("mediaPolicy") == media_config.POLICY and
+                    entry.get("mediaGroup") == media_config.GROUP and
+                    entry.get("nodeDnsPolicy") == inherited_dns.POLICY and
+                    entry.get("selectionPolicy") == "ordered-fallback-russia-cn-direct",
+                    f"v{version} must use the published v1.0.13 template and declared media policy")
+        if profile_id == JP and version == flybit_pair.VERSION:
+            require(local_template_path == flybit_pair.LOCAL_PATH and
+                    entry.get("localTemplateVersion") == version and
+                    entry.get("localTemplateSha256") == sha(read(flybit_pair.LOCAL_PATH)) and
+                    entry.get("mediaPolicy") == flybit_pair.POLICY and
+                    entry.get("mediaGroup") == flybit_pair.GROUP and
+                    entry.get("mediaProvider") == flybit_pair.PROVIDER and
+                    entry.get("nodeDnsPolicy") == inherited_dns.POLICY and
+                    entry.get("selectionPolicy") == "ordered-fallback-russia-cn-direct",
+                    "v1.0.16 requires its matching Flybit pair and the approved DNS action")
         if local_template_path:
-            expected_template = directory + "/local-tiktok-proxy.conf"
+            expected_template = inherited_dns.LOCAL_PATH if reuses_local else directory + "/local-tiktok-proxy.conf"
             if profile_id == JP and version in LEGACY_EXAMPLE_TEMPLATE_VERSIONS:
                 expected_template += ".example"
             require(local_template_path == expected_template,

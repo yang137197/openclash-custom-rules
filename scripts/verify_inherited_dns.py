@@ -1,4 +1,4 @@
-"""Exercise the actual local v1.0.13 Overwrite action with the pinned YAML.rb."""
+"""Exercise the approved shared local DNS action with the pinned YAML.rb."""
 import copy
 import subprocess
 
@@ -29,7 +29,7 @@ def merge(ruby, lib, home, base, local, cloud_path):
     return load_yaml(runtime.read_text(encoding="utf-8"))
 
 
-def verify(args, home, base, local, cloud_path, policy, check, official_merge):
+def verify(args, home, base, local, cloud_path, policy, check, official_merge, *, media_config=None):
     ordinary = "nameserver-policy"
     suffix, url = next(iter(policy.items()))
     host = "jp.entry." + suffix[2:]
@@ -57,13 +57,31 @@ def verify(args, home, base, local, cloud_path, policy, check, official_merge):
     previous["dns"][NODE_POLICY + "!"] = policy
     previous["proxies+"] = copy.deepcopy(local["proxies+"])
     previous["proxy-providers"] = copy.deepcopy(local["proxy-providers"])
-    base_path, pair = home / "prior-base.yaml", home / "prior-local.conf"
+    base_path, prior_local = home / "prior-base.yaml", home / "prior-local.conf"
     base_path.write_text(yaml.safe_dump(source), encoding="utf-8")
-    pair.write_text("[YAML]\n" + yaml.safe_dump(previous, sort_keys=False), encoding="utf-8")
-    reference = official_merge(args.ruby, args.official_yaml, base_path, [pair, BASE / CLOUD],
+    prior_local.write_text("[YAML]\n" + yaml.safe_dump(previous, sort_keys=False), encoding="utf-8")
+    reference = official_merge(args.ruby, args.official_yaml, base_path, [prior_local, BASE / CLOUD],
                                home / "prior.yaml")
     reference["rule-providers"]["Manual-Direct"]["payload"] = result["rule-providers"]["Manual-Direct"]["payload"]
-    check("complete-config-matches-v1012-at-identical-payload", reference == result)
+    if media_config:
+        import build_media_provider as media
+        import build_flybit_pair as pair
+        if media_config is pair:
+            provider = reference["proxy-providers"][pair.PROVIDER]
+            check("native-pair-needs-no-legacy-provider-patch",
+                  media.PROVIDER not in reference["proxy-providers"] and
+                  "filter" not in provider and "path" not in provider and
+                  provider["override"] == {"additional-prefix": pair.PREFIX})
+        else:
+            provider = reference["proxy-providers"][media.PROVIDER]
+            provider.pop("path")
+            provider.pop("filter")
+            provider["override"]["additional-prefix"] = media_config.PREFIX
+        media_config.adapt_media_group(next(g for g in reference["proxy-groups"] if g["name"] == media.MEDIA))
+        reference["rules"] = media.retarget_rules(reference["rules"], media_config.GROUP)
+        check("official-merge-changes-only-media-provider-group-and-targets", reference == result)
+    else:
+        check("complete-config-matches-v1012-at-identical-payload", reference == result)
 
     new_url = next(iter(changed.values()))
     cases = [

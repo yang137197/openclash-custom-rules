@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "profileId": "tiktok-router-loongproxy-jp-us",
+  "version": "1.0.15",
+  "status": "pending",
+  "behaviorChanged": true,
+  "environment": {
+    "openclashVersion": "0.48.002",
+    "openclashBuild": "日志未单列构建号，仅标明插件 0.48.002",
+    "mihomoVersion": "alpha",
+    "mihomoBuild": "gbc76c13",
+    "openwrtVersion": "OpenWrt 24.10.2 r7492-3fda82b52, kernel 6.12.38",
+    "deviceArchitecture": "x86_64",
+    "deviceModel": "QEMU Standard PC (i440FX + PIIX), 2C2T"
+  },
+  "runtimeConfiguration": {
+    "activeConfigLabel": "unknown",
+    "enabledModulesInOrder": [],
+    "settingsBaseline": "unknown",
+    "settingsDeviations": []
+  },
+  "evidence": {
+    "source": "user-report",
+    "capturedAt": "2026-12-17",
+    "rawDebugLogCommitted": false,
+    "runtimeAcceptance": "not-run",
+    "userConfirmed": false,
+    "summary": "用户于 2026-12-17 确认目标仍是 v1.0.13 验收使用的设备和版本，详细构建取自当时记录。本次改为单一 Flybit 订阅手选。尚无本候选实机验证、日志或模块顺序记录。"
+  },
+  "reusedFromVersion": null,
+  "setupDocument": "SETUP.md",
+  "targetReference": {
+    "source": "../v1.0.13/ENVIRONMENT.json",
+    "unchangedOnDevice": "user-confirmed 2026-12-17, target environment only"
+  }
+}

@@ -26,6 +26,9 @@ from build_cn_direct import CN_RULE
 from build_ikuuu_dns import NODE_POLICY, PLACEHOLDERS
 import build_inherited_dns as inherited_dns
 import verify_inherited_dns
+import build_media_provider as media
+import build_flybit_manual as flybit
+import build_flybit_pair as pair
 
 URLLIB = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -243,13 +246,21 @@ def main():
             cloud_path = (ROOT / current_profile["latestModulePath"] if current_profile["currentVersion"] == version
                           else version_directory / "openclash-overwrite.conf")
             cloud = load_yaml(cloud_path.read_text(encoding="utf-8"), module=True)
-            local_text = (version_directory / "local-tiktok-proxy.conf").read_text(encoding="utf-8")
-            policy_type = current_profile["versions"][version].get("nodeDnsPolicy")
-            inherit = version == inherited_dns.VERSION
+            entry = current_profile["versions"][version]
+            media_config = {media.VERSION: media, flybit.VERSION: flybit, pair.VERSION: pair}.get(version)
+            manual = media_config in (flybit, pair)
+            media_provider = pair.PROVIDER if media_config is pair else media.PROVIDER
+            media_name = media_config.GROUP if media_config else MEDIA
+            local_text = (ROOT / entry["localModuleTemplatePath"]).read_text(encoding="utf-8")
+            policy_type = entry.get("nodeDnsPolicy")
+            inherit = media_config is not None or version == inherited_dns.VERSION
             private_dns = inherit or policy_type == "router-local-ikuuu"
             if inherit:
                 local = inherited_dns.load_local(local_text)
-                inherited_dns.validate_scope(cloud, local)
+                if media_config:
+                    media_config.validate_scope(cloud, local)
+                else:
+                    inherited_dns.validate_scope(cloud, local)
                 check("only-approved-local-dns-action", policy_type == inherited_dns.POLICY)
             else:
                 local = load_yaml(local_text, module=True)
@@ -277,11 +288,11 @@ def main():
             local["proxies+"][0].update(server="127.0.0.1", port=isp.server_address[1], username="fixture", password="fixture")
             # Fill only placeholders for the real merge. Provider input remains
             # HTTP at this stage; synthetic files are substituted afterwards.
-            for pd in local["proxy-providers"].values():
-                pd["url"] = "http://127.0.0.1:1/local-fixture-only"
+            for key, pd in local["proxy-providers"].items():
+                pd["url"] = "http://127.0.0.1:1/local-fixture-only/" + key
             if inherit:
                 merged = verify_inherited_dns.verify(args, home, base, local, cloud_path,
-                                                     node_policy, check, official_merge)
+                                                     node_policy, check, official_merge, media_config=media_config)
             else:
                 local_path.write_text("[YAML]\n" + yaml.safe_dump(local, allow_unicode=True, sort_keys=False), encoding="utf-8")
                 merged = official_merge(args.ruby, args.official_yaml, base_path,
@@ -324,17 +335,25 @@ def main():
             if russia_enabled:
                 ik_nodes += [node("🇷🇺 俄罗斯Z01 | IEPL", ru_a), node("RU02 | IEPL", ru_b), node("Россия 03", ru_b),
                              node("Peru 01", jp_fast), node("Brunei 02", jp_fast)]
-            lxy_nodes = [node(f"🇯🇵日本高速{n:02d}|BGP|CUCM", c) for n in range(6, 0, -1)]
-            lxy_nodes += [node(f"🇯🇵日本专线{n:02d}|BGP|流媒体", a if n == 1 else b) for n in range(5, 0, -1)]
-            lxy_nodes += [node("新加坡专线01|BGP|流媒体", c), node("日本Z01 | IEPL", c), node("日本专线100|BGP|流媒体", c)]
+            media_nodes = [node(f"🇯🇵日本高速{n:02d}|BGP|CUCM", c) for n in range(6, 0, -1)]
+            media_nodes += [node(f"🇯🇵日本专线{n:02d}|BGP|流媒体", a if n == 1 else b) for n in range(5, 0, -1)]
+            media_nodes += [node("新加坡专线01|BGP|流媒体", c), node("日本Z01 | IEPL", c), node("日本专线100|BGP|流媒体", c)]
+            if media_config is pair:
+                # None of these names match the old Japanese media filter.
+                media_nodes = [node("🇸🇬 SG-01", c), node("日本Z01 | IEPL", b),
+                             node("Madrid", a), node("测试 04", c)]
+                check("flybit-only-paired-provider-keys",
+                      set(merged["proxy-providers"]) == {"dual-ikuuu", "dual-flybit"})
+                check("paired-provider-preserves-url-and-health",
+                      merged["proxy-providers"][media_provider] == local["proxy-providers"][media_provider])
             if private_dns:
                 ik_nodes[0]["server"] = "jp.entry." + NODE_ZONE
                 ru_node = next(n for n in ik_nodes if "俄罗斯Z01" in n["name"])
-                media_node = next(n for n in lxy_nodes if "日本专线01" in n["name"])
+                media_node = next(n for n in media_nodes if n["port"] == a.server_address[1])
                 ru_node["server"] = "ru.entry." + NODE_ZONE
                 media_node["server"] = NODE_ZONE + ".other.test"
             test_url = f"http://127.0.0.1:{origin_port}/generate_204"
-            for key, nodes in (("dual-ikuuu", ik_nodes), ("dual-liangxinyun", lxy_nodes)):
+            for key, nodes in (("dual-ikuuu", ik_nodes), (media_provider, media_nodes)):
                 fixture_path = home / (key + ".yaml")
                 fixture_path.write_text(yaml.safe_dump({"proxies": nodes}, allow_unicode=True), encoding="utf-8")
                 pd = merged["proxy-providers"][key]
@@ -421,13 +440,22 @@ def main():
                 return api("/proxies/" + urllib.parse.quote(name, safe=""))
             check("native-core-starts", wait_for(lambda: "proxies" in api("/proxies")))
             expected = [f"LXY: 🇯🇵日本专线{n:02d}|BGP|流媒体" for n in range(1, 6)] + [f"LXY: 🇯🇵日本高速{n:02d}|BGP|CUCM" for n in range(1, 7)]
-            check("subscription-shuffle-and-added-numbers-preserve-priority", group(MEDIA)["all"] == expected)
+            if manual:
+                expected = ["REJECT"] + [media_config.PREFIX + n["name"] for n in media_nodes]
+                check("manual-group-only-second-feed-in-original-order", group(media_name)["all"] == expected)
+                check("manual-group-selector-starts-rejected", group(media_name)["type"] == "Selector"
+                      and group(media_name)["now"] == "REJECT")
+            else:
+                if media_config:
+                    expected = [media.PREFIX + n.removeprefix("LXY: ") for n in expected]
+                    expected += [media.PREFIX + node["name"] for node in media_nodes[-3:]]
+                check("subscription-shuffle-and-added-numbers-preserve-priority", group(media_name)["all"] == expected)
             check("supplier-isolation-and-new-ikuuu-Z12-in-both-groups", group(FIRST)["all"] == group(DEFAULT)["all"] and len(group(FIRST)["all"]) == 12 and all("日本Z" in n for n in group(FIRST)["all"]))
             check("isp-group-only-fixed-local-exit", group(EXIT)["all"] == ["TikTok-ISP-Local"])
             if russia_enabled:
                 expected_ru = ["IK: 🇷🇺 俄罗斯Z01 | IEPL", "IK: RU02 | IEPL", "IK: Россия 03"]
                 check("russia-only-ikuuu-russian-nodes-in-provider-order", group(RUSSIA)["all"] == expected_ru)
-            def refresh(provider="dual-liangxinyun"):
+            def refresh(provider=media_provider):
                 def history():
                     entry = api("/providers/proxies/" + provider)["proxies"][0]
                     return entry.get("extra", {}).get(test_url, {}).get("history", entry.get("history"))
@@ -438,20 +466,49 @@ def main():
                 if not wait_for(lambda: history() != previous, 8):
                     raise AssertionError("provider health refresh produced no new history")
                 time.sleep(.2)
-            refresh()
-            check("all-healthy-uses-A-not-latency-ranking", group(MEDIA)["now"] == expected[0])
-            a.alive = False
-            refresh()
-            check("A-failed-uses-B", wait_for(lambda: group(MEDIA)["now"] == expected[1], 8))
-            b.alive = False
-            refresh()
-            check("all-dedicated-failed-uses-first-highspeed", group(MEDIA)["now"] == expected[5])
-            b.alive = True
-            refresh()
-            check("B-recovers-preempts-highspeed", group(MEDIA)["now"] == expected[1])
-            a.alive = True
-            refresh()
-            check("A-recovers-preempts-B", group(MEDIA)["now"] == expected[0])
+            if manual:
+                def select_media(name):
+                    req = urllib.request.Request(
+                        endpoint + "/proxies/" + urllib.parse.quote(media_name, safe=""),
+                        data=json.dumps({"name": name}).encode(), method="PUT",
+                        headers={"Content-Type": "application/json"})
+                    with URLLIB.open(req, timeout=5) as response:
+                        assert response.status == 204
+
+                selected_a = media_config.PREFIX + media_node["name"]
+                select_media(selected_a)
+                refresh()
+                check("manual-choice-survives-health-refresh", group(media_name)["now"] == selected_a)
+                a.alive = False
+                refresh()
+                def selected_health():
+                    nodes = api("/providers/proxies/" + media_provider)["proxies"]
+                    chosen = next(n for n in nodes if n["name"] == selected_a)
+                    return chosen["extra"][test_url]["alive"]
+                check("manual-choice-measured-down", selected_health() is False)
+                check("manual-no-failover-when-down", group(media_name)["now"] == selected_a)
+                select_media(expected[1])
+                check("manual-user-can-switch", group(media_name)["now"] == expected[1])
+                a.alive = True
+                refresh()
+                check("manual-recovery-does-not-preempt", selected_health() is True
+                      and group(media_name)["now"] == expected[1])
+                select_media(selected_a)
+            else:
+                refresh()
+                check("all-healthy-uses-A-not-latency-ranking", group(media_name)["now"] == expected[0])
+                a.alive = False
+                refresh()
+                check("A-failed-uses-B", wait_for(lambda: group(media_name)["now"] == expected[1], 8))
+                b.alive = False
+                refresh()
+                check("all-dedicated-failed-uses-first-highspeed", group(media_name)["now"] == expected[5])
+                b.alive = True
+                refresh()
+                check("B-recovers-preempts-highspeed", group(media_name)["now"] == expected[1])
+                a.alive = True
+                refresh()
+                check("A-recovers-preempts-B", group(media_name)["now"] == expected[0])
             fast_name = "IK: 🇯🇵 日本Z12 | IEPL"
             if ordered_ikuuu:
                 first_name = "IK: 🇯🇵 日本Z01 | IEPL"
@@ -562,7 +619,7 @@ def main():
                     print(json.dumps({"firstHop": group(FIRST), "defaultGroup": group(DEFAULT),
                         "ikuuuHealth": [{"name": n["name"], "state": n.get("extra", {}).get(test_url, {})}
                                         for n in ik_state["proxies"]]}))
-                state = api("/providers/proxies/dual-liangxinyun")
+                state = api("/providers/proxies/" + media_provider)
                 print(json.dumps({"providerDiagnostic": {k: v for k, v in state.items() if k != "proxies"},
                                   "sampleNode": state["proxies"][0]}))
                 core_log.flush()
